@@ -21,11 +21,16 @@ const base = import.meta.env.BASE_URL;
     <h2>Theory &amp; specs</h2>
     <ul class="rule-list">
       {
-        theoryHub.map((link) => (
-          <li>
-            <a href={link.href} rel="noopener noreferrer">{link.label}</a>
-          </li>
-        ))
+        theoryHub.map((link) => {
+          const href = link.href.startsWith("http")
+            ? link.href
+            : withBase(link.href, base);
+          return (
+            <li>
+              <a href={href} rel="noopener noreferrer">{link.label}</a>
+            </li>
+          );
+        })
       }
     </ul>
 
