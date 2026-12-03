@@ -1,0 +1,19 @@
+---
+import ShellLayout from "../layouts/ShellLayout.astro";
+import { Content } from "../../../../docs/guides/project-overview.md";
+import { withBase } from "../lib/url";
+
+const base = import.meta.env.BASE_URL;
+---
+<ShellLayout title="Project overview — Neoplastix" current="overview">
+  <article class="prose">
+    <p class="lede">
+      Classroom map for architecture, stack, seats, cascade, and rubric.
+      Seat briefs:
+      <a href={withBase("/assignments/", base)}>/assignments/</a>
+      · Contribute:
+      <a href={withBase("/contribute/", base)}>/contribute/</a>
+    </p>
+    <Content />
+  </article>
+</ShellLayout>

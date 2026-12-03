@@ -8,6 +8,14 @@
 > La Plastique nouvelle met ses rapports en équilibre esthétique et exprime par là l'harmonie nouvelle.  
 > — *Le Néoplasticisme*. Paris: Éditions de l'Effort Moderne (Léonce Rosenberg), 1920.
 
+## Pedagogical overview (class handout)
+
+Architecture, stack, module roles, cohort waves, cascade status, and rubric pointers — one page:
+
+- Live: https://neoplastix.crea-comm.net/overview/
+- Source: [`docs/guides/project-overview.md`](docs/guides/project-overview.md)
+- Seat briefs: https://neoplastix.crea-comm.net/assignments/
+
 ## How to start (stack fundamentals)
 
 FE I students: run the site, then map Astro / Vite / Svelte / modules to **Web Atelier** sessions — see [`docs/guides/stack-fundamentals.md`](docs/guides/stack-fundamentals.md).
