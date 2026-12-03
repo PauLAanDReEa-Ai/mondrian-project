@@ -8,6 +8,10 @@
 > La Plastique nouvelle met ses rapports en équilibre esthétique et exprime par là l'harmonie nouvelle.  
 > — *Le Néoplasticisme*. Paris: Éditions de l'Effort Moderne (Léonce Rosenberg), 1920.
 
+## Public pitch (spoken script)
+
+Live layout: [/overview/#ov-pitch](https://neoplastix.crea-comm.net/overview/#ov-pitch) — one theme per paragraph for a short board talk (product, ratios, game, classroom, cohort, measurement, architecture, takeaway, judgement).
+
 ## 1. What you are building
 
 A touch-first web app where a visitor:

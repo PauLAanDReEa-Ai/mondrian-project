@@ -73,6 +73,55 @@ const phases = [
 
 const waveTone = (wave: string) =>
   wave === "A" || wave === "B" || wave === "C" ? wave : "A";
+
+/** Spoken public pitch — one theme per beat; keep short for class / board. */
+const pitch = [
+  {
+    theme: "Product",
+    tone: "paper" as const,
+    text: "Neoplastix is a touch web app after Mondrian: you pick a measured composition, change its frame, vary colour and structure, and leave with a personal version — as a URL, a print, or a file.",
+  },
+  {
+    theme: "Ratios",
+    tone: "blue" as const,
+    text: "A neoplastic painting is a set of ratios — columns, rows, colour areas, line weights. We teach those ratios as data you can measure, share, and replay, not as a look you invent.",
+  },
+  {
+    theme: "The game",
+    tone: "yellow" as const,
+    text: "The visitor journey is one sentence: texture → format → variations → your version. Corner-drag free aspect and the grid liquid-fills the frame — same fractions, a new Mondrian.",
+  },
+  {
+    theme: "Classroom",
+    tone: "paper" as const,
+    text: "For Front-End I this is the semester integrator. HTML, CSS, modules, SVG, and Git are load-bearing on a public product. React stays in semester 2; here one Svelte island is enough for the hands.",
+  },
+  {
+    theme: "Cohort",
+    tone: "paper" as const,
+    text: "Seven seats share one monorepo: analyzer, contract, story, gallery, about-us, editor, tokens. You own a path, dual-review the geometry contract, and ship through pull requests — not private forks forever.",
+  },
+  {
+    theme: "Measurement",
+    tone: "blue" as const,
+    text: "Every study on the site comes from a measured work.yml with provenance and rights. We publish SVG studies, never museum photographs. Abstract and geometric is not enough — wrong armature stays out of the catalog.",
+  },
+  {
+    theme: "Architecture",
+    tone: "ink" as const,
+    text: "Astro serves static pages. Matrix turns the schema into one render plan. Svelte hydrates only create and kiosk. Python builds the catalog before deploy. FastAPI stays on the LAN — Pages never call a backend.",
+  },
+  {
+    theme: "Takeaway",
+    tone: "yellow" as const,
+    text: "The kiosk is the exhibition mode: offline-capable, printable stickers, a recipe URL small enough for a QR. What you decide on screen must reopen on a phone without a server remembering you.",
+  },
+  {
+    theme: "Judgement",
+    tone: "red" as const,
+    text: "AI may assist the build; it does not invent proportions. Plans, ACCEPT/REJECT logs, and an oral defence of one bound you own are how we grade critique — product quality and control of assistance are separate.",
+  },
+];
 ---
 <ShellLayout title="Project overview — Neoplastix" current="overview" neoplastic>
   <div class="ov">
@@ -102,6 +151,7 @@ const waveTone = (wave: string) =>
         <p class="ov-h3">Start</p>
         <ul class="ov-actions">
           <li><a href={href("/assignments/")}>Seat briefs</a></li>
+          <li><a href="#ov-pitch">Pitch script</a></li>
           <li><a href={href("/gallery/")}>Gallery</a></li>
           <li><a href={href("/create/kunsthaus-1930-rbby/")}>Create</a></li>
           <li><a href={href("/contribute/")}>Contribute</a></li>
@@ -122,6 +172,38 @@ const waveTone = (wave: string) =>
         </p>
       </div>
     </header>
+
+    <section class="ov-band ov-pitch" aria-labelledby="ov-pitch">
+      <div class="ov-plane ov-pitch__intro">
+        <p class="ov-kicker">Spoken script</p>
+        <h2 id="ov-pitch" class="ov-h2">Public pitch</h2>
+        <p class="ov-pitch__lede">
+          One theme per paragraph. Read top to bottom for a short board talk;
+          stop after any beat if time is tight.
+        </p>
+      </div>
+      <ol class="ov-pitch__beats">
+        {
+          pitch.map((beat, i) => {
+            const plane =
+              beat.tone === "paper"
+                ? "ov-plane"
+                : `ov-plane ov-plane--${beat.tone}`;
+            return (
+              <li class={`ov-pitch__beat ${plane}`}>
+                <p class="ov-pitch__theme">
+                  <span class="ov-pitch__n" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {beat.theme}
+                </p>
+                <p class="ov-pitch__text">{beat.text}</p>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
 
     <section class="ov-band ov-band--split" aria-labelledby="ov-arch">
       <div class="ov-plane">

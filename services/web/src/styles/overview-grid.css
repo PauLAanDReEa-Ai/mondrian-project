@@ -77,6 +77,95 @@
   max-width: 36rem;
 }
 
+/* ---- Public pitch: reading measure, one theme per plane ------------------- */
+.ov-pitch {
+  display: grid;
+  gap: var(--ov-arm);
+  grid-template-columns: 1fr;
+  margin-bottom: var(--ov-arm);
+}
+
+.ov-pitch__intro {
+  max-width: none;
+}
+
+.ov-pitch__lede {
+  margin: 0;
+  max-width: 38rem;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor 88%, transparent);
+}
+
+.ov-pitch__beats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ov-arm);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 40rem) {
+  .ov-pitch__beats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .ov-pitch {
+    grid-template-columns: 27fr 1fr;
+    align-items: start;
+  }
+
+  .ov-pitch__intro {
+    position: sticky;
+    top: var(--ov-arm);
+  }
+
+  .ov-pitch__beats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 80rem) {
+  .ov-pitch__beats {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.ov-pitch__beat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 100%;
+}
+
+.ov-pitch__theme {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-family: var(--nx-font-caption);
+  font-size: var(--nx-text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.ov-pitch__n {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.ov-pitch__text {
+  margin: 0;
+  max-width: 36rem;
+  font-size: clamp(1.02rem, 1.35vw, 1.125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
 .ov-flag {
   margin: 0;
   font-family: var(--nx-font-subhead);
