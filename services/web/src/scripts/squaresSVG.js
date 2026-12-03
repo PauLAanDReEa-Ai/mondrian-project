@@ -260,7 +260,7 @@ function readLines(matrix = [[0, 0], [0, 0]]) {
 }
 
 // Draws on the SVG based on the matrix given
-function draw(num, objID) {
+function generate(num, objID) {
   getSvg(objID);
 
   if (parseInt(num) == 1)
@@ -279,7 +279,11 @@ function draw(num, objID) {
   let rectangles = readRectangles(matrix);
   let lines = readLines(matrix);
 
-  for (let i = 0; i < rectangles.length; i++)
+  return [rectangles, lines]
+}
+
+function draw(rectangles, lines){
+    for (let i = 0; i < rectangles.length; i++)
     rectangles[i].draw();
 
   for (let i = 0; i < lines.length; i++)
