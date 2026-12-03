@@ -77,11 +77,11 @@
   max-width: 36rem;
 }
 
-/* ---- Public pitch: reading measure, one theme per plane ------------------- */
+/* ---- Public pitch: intro full-bleed, beats never crush -------------------- */
 .ov-pitch {
   display: grid;
   gap: var(--ov-arm);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: var(--ov-arm);
 }
 
@@ -91,7 +91,7 @@
 
 .ov-pitch__lede {
   margin: 0;
-  max-width: 38rem;
+  max-width: 40rem;
   font-size: clamp(1rem, 1.5vw, 1.125rem);
   line-height: 1.5;
   color: color-mix(in srgb, currentColor 88%, transparent);
@@ -103,41 +103,16 @@
   padding: 0;
   display: grid;
   gap: var(--ov-arm);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 40rem) {
-  .ov-pitch__beats {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 64rem) {
-  .ov-pitch {
-    grid-template-columns: 27fr 1fr;
-    align-items: start;
-  }
-
-  .ov-pitch__intro {
-    position: sticky;
-    top: var(--ov-arm);
-  }
-
-  .ov-pitch__beats {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 80rem) {
-  .ov-pitch__beats {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
+  /* Floor keeps spoken paragraphs readable; never 27fr/1fr squeeze */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  min-width: 0;
 }
 
 .ov-pitch__beat {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  min-width: 0;
   min-height: 100%;
 }
 
@@ -156,14 +131,16 @@
 .ov-pitch__n {
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
+  flex-shrink: 0;
 }
 
 .ov-pitch__text {
   margin: 0;
-  max-width: 36rem;
-  font-size: clamp(1.02rem, 1.35vw, 1.125rem);
-  line-height: 1.55;
+  max-width: 38rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+  line-height: 1.58;
   text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 .ov-flag {
