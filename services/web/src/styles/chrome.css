@@ -63,6 +63,46 @@
   padding: 1.5rem 1.25rem 3rem;
 }
 
+.shell-body--neoplastic {
+  background: var(--nx-role-black);
+  color: var(--nx-role-white);
+}
+
+.shell-body--neoplastic .shell-header {
+  max-width: none;
+  border-bottom-color: transparent;
+  color: var(--nx-role-white);
+}
+
+.shell-body--neoplastic .shell-header .brand,
+.shell-body--neoplastic .shell-nav a {
+  color: var(--nx-role-white);
+}
+
+.shell-body--neoplastic .shell-nav a {
+  color: color-mix(in srgb, var(--nx-role-white) 72%, transparent);
+}
+
+.shell-body--neoplastic .shell-nav a[aria-current="page"],
+.shell-body--neoplastic .shell-nav a:hover,
+.shell-body--neoplastic .shell-nav a:focus-visible {
+  color: var(--nx-role-yellow);
+}
+
+.shell-main--neoplastic {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shell-footer--neoplastic {
+  max-width: none;
+  margin: 0;
+  padding: 1rem clamp(1rem, 2.4vw, 2.25rem) 2rem;
+  color: color-mix(in srgb, var(--nx-role-white) 70%, transparent);
+  background: var(--nx-role-black);
+}
+
 .shell-footer {
   display: flex;
   align-items: center;

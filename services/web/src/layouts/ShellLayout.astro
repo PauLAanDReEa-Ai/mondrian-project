@@ -11,9 +11,17 @@ interface Props {
   current?: string;
   noindex?: boolean;
   lang?: string;
+  /** Full-bleed black armature + neoplastic planes (overview, etc.). */
+  neoplastic?: boolean;
 }
 
-const { title, current = "", noindex = false, lang = "en" } = Astro.props;
+const {
+  title,
+  current = "",
+  noindex = false,
+  lang = "en",
+  neoplastic = false,
+} = Astro.props;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -31,12 +39,12 @@ const { title, current = "", noindex = false, lang = "en" } = Astro.props;
       rel="stylesheet"
     />
   </head>
-  <body>
+  <body class:list={[neoplastic && "shell-body--neoplastic"]}>
     <SiteNav current={current} />
-    <main id="main" class="shell-main">
+    <main id="main" class:list={["shell-main", neoplastic && "shell-main--neoplastic"]}>
       <slot />
     </main>
-    <footer class="shell-footer">
+    <footer class:list={["shell-footer", neoplastic && "shell-footer--neoplastic"]}>
       <p>Geometric studies after Mondrian · FE I / UDIT · Neoplastix</p>
       <a
         class="shell-footer__repo"

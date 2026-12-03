@@ -1,19 +1,396 @@
 ---
 import ShellLayout from "../layouts/ShellLayout.astro";
-import { Content } from "../../../../docs/guides/project-overview.md";
+import { seats } from "../data/seats";
 import { withBase } from "../lib/url";
+import "../styles/overview-grid.css";
 
 const base = import.meta.env.BASE_URL;
+const href = (p: string) => withBase(p, base);
+
+const GH = "https://github.com/ruvebal/mondrian-project/blob/main";
+const RUBRIC =
+  "https://ruvebal.github.io/web-atelier-udit/evaluation/shared/ai-declaration-oral-defence-rubric/";
+const FEI = "https://ruvebal.github.io/web-atelier-udit/tracks/en/udit/2627-fei/";
+const PASS =
+  "https://ruvebal.github.io/web-atelier-udit/tracks/en/fei/how-to-pass-this-track/";
+
+const paths = [
+  {
+    label: "Build-time",
+    title: "Python catalog",
+    body: "pnpm catalog / CI before Astro. Analyzer + Contract.",
+    tone: "yellow" as const,
+  },
+  {
+    label: "Client",
+    title: "Svelte + matrix",
+    body: "Resize, cheap variations, live URL. Editor + Design.",
+    tone: "blue" as const,
+  },
+  {
+    label: "LAN only",
+    title: "FastAPI",
+    body: "M5 analyze / preview. Phase-2 generate last. Never Pages.",
+    tone: "red" as const,
+  },
+];
+
+const stack = [
+  { layer: "Node", pin: "≥24.22.1", owns: "pnpm / Astro / Vitest runtime" },
+  { layer: "Astro 7", pin: "services/web", owns: "Static MPA host" },
+  { layer: "Vite", pin: "under Astro", owns: "Bundler + Vitest — not a SPA" },
+  { layer: "Svelte 5", pin: "packages/editor", owns: "Create / kiosk island only" },
+  { layer: "matrix", pin: "vanilla ESM", owns: "Schema → plan → SVG" },
+  { layer: "JSON Schema", pin: "work.schema.json", owns: "Single geometry contract" },
+  { layer: "Python 3.12", pin: "uv", owns: "Catalog, derive/vary, analyzer" },
+  { layer: "Tokens", pin: "packages/tokens", owns: "--nx-* chrome · radius 0" },
+  { layer: "GSAP", pin: "/about/ only", owns: "ScrollTrigger (S11 evidence)" },
+];
+
+const modules = [
+  { name: "services/web", role: "Public Astro host" },
+  { name: "packages/matrix", role: "Geometry brain" },
+  { name: "packages/editor", role: "Svelte SVG chrome" },
+  { name: "packages/works", role: "Schema + measured YAML" },
+  { name: "packages/analyzer", role: "Classical → work.yml" },
+  { name: "packages/tokens", role: "Design barrel" },
+  { name: "packages/neoplastic", role: "Landing mathematics" },
+  { name: "services/api", role: "LAN FastAPI · never Pages" },
+];
+
+const phases = [
+  { id: "M0", name: "Decisions & grounding", status: "DONE", kind: "done" },
+  { id: "M1", name: "Repo · CI · Pages", status: "DONE", kind: "done" },
+  { id: "M2", name: "Schema · catalog", status: "DONE", kind: "done" },
+  { id: "M3", name: "Shell polish", status: "Wave A", kind: "open" },
+  { id: "M4", name: "Analyzer", status: "OPEN", kind: "open" },
+  { id: "M5", name: "LAN API", status: "BLOCKED", kind: "blocked" },
+  { id: "M6", name: "Editor island", status: "READY", kind: "ready" },
+  { id: "M7", name: "Kiosk / PWA", status: "BLOCKED", kind: "blocked" },
+  { id: "M8", name: "Corpus measure", status: "OPEN", kind: "open" },
+  { id: "M9", name: "Defence · brief", status: "BLOCKED", kind: "blocked" },
+] as const;
+
+const waveTone = (wave: string) =>
+  wave === "A" || wave === "B" || wave === "C" ? wave : "A";
 ---
-<ShellLayout title="Project overview — Neoplastix" current="overview">
-  <article class="prose">
-    <p class="lede">
-      Classroom map for architecture, stack, seats, cascade, and rubric.
-      Seat briefs:
-      <a href={withBase("/assignments/", base)}>/assignments/</a>
-      · Contribute:
-      <a href={withBase("/contribute/", base)}>/contribute/</a>
-    </p>
-    <Content />
-  </article>
+<ShellLayout title="Project overview — Neoplastix" current="overview" neoplastic>
+  <div class="ov">
+    <header class="ov-hero" aria-labelledby="ov-title">
+      <div class="ov-plane ov-hero__title">
+        <p class="ov-kicker">Mondrian Project · FE I · UDIT 2026–27</p>
+        <h1 id="ov-title" class="ov-title">Project overview</h1>
+        <p class="ov-lede">
+          Architecture, stack, seats, cascade, and rubric — the classroom map
+          while you build. The bilingual brief ships in M9 only.
+        </p>
+      </div>
+
+      <aside class="ov-plane ov-plane--blue ov-hero__flag">
+        <blockquote class="ov-flag" lang="fr">
+          <p>
+            La Plastique nouvelle met ses rapports en équilibre esthétique et
+            exprime par là l'harmonie nouvelle.
+          </p>
+          <cite>
+            <i>Le Néoplasticisme</i>. Paris: L'Effort Moderne, 1920.
+          </cite>
+        </blockquote>
+      </aside>
+
+      <nav class="ov-plane ov-plane--yellow ov-hero__act" aria-label="Start here">
+        <p class="ov-h3">Start</p>
+        <ul class="ov-actions">
+          <li><a href={href("/assignments/")}>Seat briefs</a></li>
+          <li><a href={href("/gallery/")}>Gallery</a></li>
+          <li><a href={href("/create/kunsthaus-1930-rbby/")}>Create</a></li>
+          <li><a href={href("/contribute/")}>Contribute</a></li>
+        </ul>
+      </nav>
+
+      <div class="ov-plane ov-hero__meta">
+        <p class="ov-h3">Product</p>
+        <p class="ov-copy">
+          Marque <strong>Neoplastix</strong> · programme
+          <strong>Mondrian Project</strong> ·
+          <a href="https://github.com/ruvebal/mondrian-project">ruvebal/mondrian-project</a>
+        </p>
+        <p class="ov-copy">
+          Texture → format → variations → personal version. Pattern
+          <strong>liquid-fills</strong> a free-aspect frame. Pages never call a
+          backend.
+        </p>
+      </div>
+    </header>
+
+    <section class="ov-band ov-band--split" aria-labelledby="ov-arch">
+      <div class="ov-plane">
+        <h2 id="ov-arch" class="ov-h2">Architecture</h2>
+        <p class="ov-copy">
+          Astro owns pages. Svelte hydrates only create/kiosk. Matrix derives one
+          render plan for SVG (and Grid pedagogy). Python writes the catalog at
+          build time.
+        </p>
+        <div class="ov-arch" aria-label="Layer map">
+          <div class="ov-arch__host">
+            <div class="ov-arch__cell ov-plane--ink">
+              <strong>Astro 7 MPA</strong>
+              <span>services/web → static HTML on GitHub Pages</span>
+            </div>
+          </div>
+          <div class="ov-arch__mid">
+            <div class="ov-arch__cell ov-plane--red">
+              <strong>Svelte 5 island</strong>
+              <span>packages/editor · /create/ · /kiosk/</span>
+            </div>
+            <div class="ov-arch__cell ov-plane--blue">
+              <strong>packages/matrix</strong>
+              <span>work.yml → plan → SVG</span>
+            </div>
+          </div>
+          <div class="ov-arch__foot">
+            <div class="ov-arch__cell ov-plane--yellow">
+              <strong>tokens · works</strong>
+              <span>--nx-* chrome · schema + YAML</span>
+            </div>
+            <div class="ov-arch__cell" style="background:var(--ov-paper);color:var(--ov-ink)">
+              <strong>Python 3.12</strong>
+              <span>catalog → public/patterns/</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ov-plane ov-plane--ink">
+        <h2 class="ov-h2">Three paths</h2>
+        <p class="ov-copy">Do not conflate them.</p>
+        <ul class="ov-tiles ov-tiles--3">
+          {
+            paths.map((p) => (
+              <li class={`ov-tile ov-plane--${p.tone}`}>
+                <p class="ov-tile__label">{p.label}</p>
+                <p class="ov-tile__title">{p.title}</p>
+                <p class="ov-tile__body">{p.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="ov-band" aria-labelledby="ov-stack">
+      <div class="ov-plane">
+        <h2 id="ov-stack" class="ov-h2">Stack</h2>
+        <p class="ov-copy">
+          Hard rules: no museum photos · no SVG/work JSON in URL query · no
+          invented proportions · no Svelte outside editor routes · plane
+          <code>clip</code> is a silhouette lab, not corpus ingest.
+        </p>
+        <ul class="ov-tiles ov-tiles--stack">
+          {
+            stack.map((row, i) => {
+              const tone =
+                i % 4 === 0
+                  ? "yellow"
+                  : i % 4 === 1
+                    ? "blue"
+                    : i % 4 === 2
+                      ? "ink"
+                      : "paper";
+              const cls =
+                tone === "paper"
+                  ? "ov-tile"
+                  : `ov-tile ov-plane--${tone}`;
+              return (
+                <li class={cls}>
+                  <p class="ov-tile__label">{row.pin}</p>
+                  <p class="ov-tile__title">{row.layer}</p>
+                  <p class="ov-tile__body">{row.owns}</p>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="ov-band" aria-labelledby="ov-modules">
+      <div class="ov-plane ov-plane--blue">
+        <h2 id="ov-modules" class="ov-h2">Modules</h2>
+        <ul class="ov-tiles ov-tiles--stack">
+          {
+            modules.map((m) => (
+              <li class="ov-tile" style="background:var(--ov-paper);color:var(--ov-ink)">
+                <p class="ov-tile__title">
+                  <code>{m.name}</code>
+                </p>
+                <p class="ov-tile__body">{m.role}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="ov-band" aria-labelledby="ov-seats">
+      <div class="ov-plane">
+        <h2 id="ov-seats" class="ov-h2">Seven seats · three waves</h2>
+        <p class="ov-copy">
+          Path ownership, not “only that folder.” Yellow = Wave A · blue = Wave B
+          · red = Wave C. Dual-review on <code>schema/</code> and
+          <code>matrix/</code>.
+        </p>
+        <ul class="ov-seats">
+          {
+            seats.map((seat) => (
+              <li>
+                <a
+                  class={`ov-seat ov-seat--${waveTone(seat.wave)}`}
+                  href={href(`/assignments/seat-${seat.id}/`)}
+                >
+                  <p class="ov-seat__meta">
+                    Seat {seat.id} · Wave {seat.wave} · {seat.track}
+                  </p>
+                  <h3 class="ov-seat__title">{seat.title}</h3>
+                  <p class="ov-seat__handle">{seat.handle}</p>
+                  <p class="ov-seat__owns">{seat.owns.join(" · ")}</p>
+                  <p class="ov-seat__cta">Open seat brief</p>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="ov-note">
+          Everyone: Node pin · <code>lane/&lt;handle&gt;-issue-&lt;n&gt;-&lt;slug&gt;</code> ·
+          plan under <code>docs/plans/</code> · AI Review Log · one M8 work · one
+          M9 bound.
+        </p>
+      </div>
+    </section>
+
+    <section class="ov-band" aria-labelledby="ov-cascade">
+      <div class="ov-plane ov-plane--ink">
+        <h2 id="ov-cascade" class="ov-h2">Dev plan · M0–M9</h2>
+        <p class="ov-copy">
+          Cascade home:
+          <a href={`${GH}/docs/DEV_PLAN/MONDRIAN/INDEX.md`}>docs/DEV_PLAN/MONDRIAN/</a>
+          · FE I hooks: M2 ≈ S9 · M3 ≈ S10–S12 · About GSAP = S11 · defence ≈ S13.
+        </p>
+        <ul class="ov-phases">
+          {
+            phases.map((p) => (
+              <li class={`ov-phase ov-phase--${p.kind}`}>
+                <p class="ov-phase__id">{p.id}</p>
+                <p class="ov-phase__name">{p.name}</p>
+                <p class="ov-phase__status">{p.status}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="ov-band ov-rubric" aria-labelledby="ov-rubric">
+      <div class="ov-plane ov-plane--yellow">
+        <h2 id="ov-rubric" class="ov-h2">Rubric</h2>
+        <p class="ov-copy">
+          One summative instrument. Neoplastix does not invent a second score
+          table.
+        </p>
+        <div class="ov-scroll">
+          <table class="ov-table">
+            <thead>
+              <tr>
+                <th scope="col">Instrument</th>
+                <th scope="col">Judges</th>
+                <th scope="col">Where</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AI Declaration &amp; Oral Defence v2.0.3</td>
+                <td>Critique, Verify, defence</td>
+                <td>
+                  <a href={RUBRIC}>Shared rubric</a>
+                </td>
+              </tr>
+              <tr>
+                <td>FE I track weights</td>
+                <td>Deliverables + process</td>
+                <td>
+                  <a href={FEI}>Track</a> · <a href={PASS}>How to pass</a>
+                </td>
+              </tr>
+              <tr>
+                <td>Seat acceptance</td>
+                <td>Your Wave A–C tasks</td>
+                <td>
+                  <a href={href("/assignments/")}>/assignments/</a>
+                </td>
+              </tr>
+              <tr>
+                <td>AI operating evidence</td>
+                <td>PR logs before M9</td>
+                <td>
+                  <a href={`${GH}/docs/DEV_PLAN/MONDRIAN/AI-CRITICAL-OPERATING-ADDENDUM.md`}>
+                    Addendum
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ov-note">
+          Defend one bound you own. Product quality ≠ control of AI assistance.
+          At least one defended REJECT this semester.
+        </p>
+      </div>
+
+      <div class="ov-plane ov-plane--red">
+        <h2 class="ov-h2">30 minutes in class</h2>
+        <ol class="ov-list">
+          <li>
+            Live roof → <a href={href("/gallery/")}>/gallery/</a> →
+            <a href={href("/create/kunsthaus-1930-rbby/")}>create</a>
+          </li>
+          <li>
+            Fork · <code>nvm use</code> · <code>pnpm install</code> ·
+            <code>pnpm develop</code>
+          </li>
+          <li>
+            Your seat on <a href={href("/assignments/")}>/assignments/</a>
+          </li>
+          <li>
+            Skim
+            <a href="https://github.com/ruvebal/mondrian-project/blob/main/CONTRIBUTING.md">
+              CONTRIBUTING
+            </a>
+          </li>
+          <li>One issue-sized PR in your lane</li>
+        </ol>
+      </div>
+
+      <div class="ov-plane">
+        <h2 class="ov-h2">Source</h2>
+        <p class="ov-source">
+          Long-form guide:
+          <a href={`${GH}/docs/guides/project-overview.md`}>
+            docs/guides/project-overview.md
+          </a>
+        </p>
+        <p class="ov-source">
+          Stack walk:
+          <a href={`${GH}/docs/guides/stack-fundamentals.md`}>
+            stack-fundamentals.md
+          </a>
+        </p>
+        <p class="ov-source">
+          Spec:
+          <a href={`${GH}/docs/DEV_PLAN/MONDRIAN/MVP-PRODUCT-SPEC.md`}>
+            MVP-PRODUCT-SPEC.md
+          </a>
+        </p>
+      </div>
+    </section>
+  </div>
 </ShellLayout>
