@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import {
+  buildHtmlDocument,
+  buildCsvDocument,
+  buildExportSvg,
   clampFrame,
   clampLineWeightScale,
   defaultState,
@@ -150,5 +153,71 @@ describe("state / recipe", () => {
   it("theta banana → 0; wrap works", () => {
     expect(wrapTheta(Number("banana"))).toBe(0);
     expect(wrapTheta(370)).toBeCloseTo(10, 9);
+  });
+});
+
+/**
+ * U7-T2 (Paula): verifica que el SVG exportable conserva la composición
+ * y añade los metadatos necesarios para identificar la descarga.
+ */
+describe("export SVG", () => {
+  it("includes the render plan and export metadata", () => {
+    const plan = deriveRenderPlan(valid, 1);
+    const svg = buildExportSvg(plan, {
+      sourceCredit: "Mondrian Project",
+      variationId: "original",
+      recipe: "surface=sticker-50&var=original",
+      appVersion: "0.0.0",
+    });
+
+    expect(svg.startsWith("<svg")).toBe(true);
+    expect(svg).toContain("<metadata>");
+    expect(svg).toContain("<source-credit>Mondrian Project</source-credit>");
+    expect(svg).toContain("<variation-id>original</variation-id>");
+    expect(svg).toContain(
+      "<recipe>surface=sticker-50&amp;var=original</recipe>",
+    );
+    expect(svg).toContain("<app-version>0.0.0</app-version>");
+    expect(svg).toContain('data-kind="plane"');
+    expect(svg).toContain('data-kind="line"');
+  });
+});
+
+/**
+ * U7-T2 (Paula): verifica que las exportaciones CSV y HTML contienen
+ * los datos de la composición y el SVG completo.
+ */
+describe("client exports", () => {
+  it("builds a CSV from the render plan", () => {
+    const plan = deriveRenderPlan(valid, 1);
+    const csv = buildCsvDocument(plan);
+
+    expect(csv.startsWith('"id","kind","role","x0","y0","x1","y1"')).toBe(true);
+    expect(csv).toContain('"plane"');
+    expect(csv).toContain('"line"');
+    expect(csv.split("\n").length).toBe(plan.items.length + 1);
+  });
+
+  it("builds standalone HTML containing the complete SVG", () => {
+    const plan = deriveRenderPlan(valid, 1);
+    const svg = buildExportSvg(plan, {
+      sourceCredit: "Mondrian Project",
+      variationId: "original",
+      recipe: "surface=sticker-50",
+      appVersion: "0.0.0",
+    });
+
+    const html = buildHtmlDocument({
+      svgMarkup: svg,
+      title: "Mondrian study",
+      credit: "Mondrian Project",
+      recipeUrl: "https://example.test/create/demo/",
+    });
+
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain("<title>Mondrian study</title>");
+    expect(html).toContain("<svg");
+    expect(html).toContain("<metadata>");
+    expect(html).toContain("Mondrian Project");
   });
 });
