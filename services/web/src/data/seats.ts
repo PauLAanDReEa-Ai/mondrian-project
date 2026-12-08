@@ -307,12 +307,20 @@ export const neverRules = [
 
 export const theoryHub: Link[] = [
   {
+    label: "Project overview (architecture · seats · rubric)",
+    href: "/overview/",
+  },
+  {
     label: "FE I lessons hub",
     href: "https://ruvebal.github.io/web-atelier-udit/lessons/en/",
   },
   {
     label: "SVG master session",
     href: `${LESSON}/web-animations/svg-master-session/`,
+  },
+  {
+    label: "AI declaration & oral defence rubric",
+    href: "https://ruvebal.github.io/web-atelier-udit/evaluation/shared/ai-declaration-oral-defence-rubric/",
   },
   {
     label: "Student assignment list (repo)",

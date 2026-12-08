@@ -14,17 +14,23 @@ const base = import.meta.env.BASE_URL;
       Cohort of 7 · product marque <strong>Neoplastix</strong> · programme
       <strong>Mondrian Project</strong>. Full acceptance lines live in the repo under
       <code>docs/DEV_PLAN/MONDRIAN/TEAM-ASSIGNMENTS.md</code>. This page is the
-      browsable map — seat pages are scaffolds for your Wave A–C work.
+      browsable map — seat pages are scaffolds for your Wave A–C work. Start with the
+      <a href={withBase("/overview/", base)}>project overview</a> (architecture, stack, rubric).
     </p>
 
     <h2>Theory &amp; specs</h2>
     <ul class="rule-list">
       {
-        theoryHub.map((link) => (
-          <li>
-            <a href={link.href} rel="noopener noreferrer">{link.label}</a>
-          </li>
-        ))
+        theoryHub.map((link) => {
+          const href = link.href.startsWith("http")
+            ? link.href
+            : withBase(link.href, base);
+          return (
+            <li>
+              <a href={href} rel="noopener noreferrer">{link.label}</a>
+            </li>
+          );
+        })
       }
     </ul>
 

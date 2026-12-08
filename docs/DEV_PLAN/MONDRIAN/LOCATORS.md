@@ -39,6 +39,7 @@ behaviour, verified 10 Nov 2026). It stays a courtesy, not a contract (D-36 H3).
 | `/create/{work}/` | **no** (`noindex`, already) | editor; the Recipe lives in the query |
 | `/kiosk/` | no | PWA start URL; device mode, not in visitor nav (D-36 H8) |
 | `/contribute/` | yes | cohort entry |
+| `/overview/` | yes | pedagogical project overview (architecture · seats · rubric) |
 | `/assignments/` · `/assignments/seat-{n}/` | **no** until M9 pseudonymisation (D-36 H6) | shows student handles |
 | `/design/tokens/` | no | design seat preview |
 | `/probe/svelte/` | no (already) | M1 probe |
