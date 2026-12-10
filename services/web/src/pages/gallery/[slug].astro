@@ -32,8 +32,9 @@ const createHref = withBase(`/create/${work.id}/`, base);
         {work.year} · {work.source.collection} · study after Mondrian (not a photograph)
       </p>
     </header>
-    <Frame work={work} />
-    <Caption work={work} theta={theta} />
+    <Frame work={work}>
+      <Caption work={work} theta={theta} />
+    </Frame>
     <p class="btn-row prose">
       <a class="btn btn--primary" href={createHref}>Open in editor (M6 placeholder)</a>
       <a class="btn btn--ghost" href={withBase("/gallery/", base)}>Back to gallery</a>

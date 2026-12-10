@@ -19,10 +19,17 @@ const label = `Geometric study after ${work.title} (${work.year})`;
 ---
 <figure class:list={["study", compact && "gallery-mini"]} style={swatchCssVars(work)}>
   <div class="study__stage">
-    <div class="study__paper" style={`--paper-ratio: ${ratio}`}>
+    <div class="study__paper" style={`--paper-ratio: ${ratio}`} data-paper-ratio={ratio}>
       <div class="study__frame" data-study-frame>
-        <div class="study__svg" data-study-svg set:html={svg} aria-label={label} />
+        <div
+          class="study__svg"
+          data-study-svg
+          set:html={svg}
+          role="img"
+          aria-label={label}
+        />
       </div>
     </div>
   </div>
+  <slot />
 </figure>

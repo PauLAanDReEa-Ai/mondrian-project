@@ -1,62 +1,101 @@
 ---
 import ShellLayout from "../layouts/ShellLayout.astro";
-import ScaffoldBanner from "../components/ScaffoldBanner.astro";
 ---
 <ShellLayout title="Method — Neoplastix" current="method">
-  <ScaffoldBanner seat={4} handle="Yassin-Skirej" title="Wave A scaffold" />
-  <article class="prose">
+  <article class="prose method-page">
     <h1>Method</h1>
     <p class="lede">
-      How a painting becomes a schema-valid study, a catalog artefact, and a
-      public page — with uncertainty named.
+      From a source reproduction to a reviewed, rights-checked geometric study:
+      five stages keep automation, measurement and publication distinct.
     </p>
 
-    <h2>1. Measure</h2>
-    <p>
-      An instructor or student records catalogue identity, reproduction pixel
-      size and crop, then places normalized points, coloured rectangles and
-      explicit black lines. Wall time and σ live in <code>MEASUREMENT.md</code>.
-      Review status stays <code>proposal</code> until a second pass accepts it.
-    </p>
+    <section aria-labelledby="method-analyzer">
+      <h2 id="method-analyzer">1. Analyzer</h2>
+      <p>
+        The planned M4 analyzer pipeline rectifies a reproduction, identifies
+        candidate horizontal and vertical lines, finds rectangular colour
+        planes, samples swatches and emits a draft <code>work.yml</code>.
+        It is a measuring aid, not an authenticity detector: an output remains
+        a proposal until a student checks its primitives against the named
+        reproduction.
+      </p>
+      <p>
+        <strong>Current implementation status:</strong> the analyzer CLI on
+        <code>main</code> is still an M4 scaffold. Its <code>analyze</code> and
+        <code>evaluate</code> commands report <code>status: scaffold</code> and
+        exit with code 2; they do not yet extract geometry from an image.
+      </p>
+    </section>
 
-    <h2>2. Schema</h2>
-    <p>
-      <code>work.schema.json</code> is the single source contract. Zod and
-      pydantic are hand-written mirrors of that file — Python does not generate
-      TypeScript interfaces. Ajv, zod, JS semantic checks and pydantic must agree
-      on fixtures; JS and Python must emit the same render-plan JSON.
-      Derived tracks are never written back into <code>work.yml</code>.
-    </p>
+    <section aria-labelledby="method-schema">
+      <h2 id="method-schema">2. Schema</h2>
+      <p>
+        <code>packages/works/schema/work.schema.json</code> is the canonical
+        contract for a measured work. The Zod and Pydantic models are
+        hand-maintained mirrors, not generated TypeScript interfaces. The
+        conformance checks compare the validators and require JavaScript and
+        Python to derive the same render-plan JSON.
+      </p>
+      <p>
+        The source record stores normalized points, rectangular planes, explicit
+        horizontal or vertical lines, swatches, provenance and rights. The
+        render plan derives tracks and SVG items from that source; derived
+        geometry is never written back into <code>work.yml</code>.
+      </p>
+    </section>
 
-    <h2>3. Classical geometry (prior art)</h2>
-    <p>
-      The point / rectangle / explicit-line representation adapts Andrzejewski
-      et al. (2010), §3.2 — not the paper’s classifier or generator
-      (Andrzejewski, 2010). Public pages never embed vault node IDs.
-    </p>
+    <section aria-labelledby="method-catalog">
+      <h2 id="method-catalog">3. Catalog build</h2>
+      <p>
+        <code>pnpm catalog</code> runs <code>scripts/emit_catalog.py</code>.
+        The script reads each
+        <code>packages/works/works/*/work.yml</code> and writes build-time JSON
+        and SVG artefacts to
+        <code>services/web/public/patterns/</code>. The current MVP catalog
+        includes the measured original, horizontal and vertical mirrors,
+        a 180-degree rotation and invert-contrast.
+      </p>
+      <p>
+        On the public gallery, the <code>Frame</code> component derives the
+        shared render plan and calls <code>renderSvg(plan)</code>. The product
+        therefore paints the study as inline SVG; CSS Grid arranges gallery
+        cards only. Public Pages do not call the LAN API.
+      </p>
+    </section>
 
-    <h2>4. Catalog build</h2>
-    <p>
-      Python emits <code>public/patterns/&lt;id&gt;.json|.svg</code> and MVP
-      geometric variations at build time. Preset buttons load those files; they
-      do not call FastAPI.
-    </p>
+    <section aria-labelledby="method-uncertainty">
+      <h2 id="method-uncertainty">4. Uncertainty and review</h2>
+      <p>
+        A measurement records where its reproduction came from, its pixel
+        dimensions and crop, plus the method used to create it. Hand work names
+        the measurer and date; analyzer work names its version and run time.
+        The provenance review is either <code>proposal</code> or
+        <code>accepted</code>, with reviewer and date required for acceptance.
+      </p>
+      <p>
+        The optional <code>uncertainty</code> record keeps limitations visible.
+        Measurements are not described as more precise than their source allows.
+        For analyzer-assisted work, the student must manually check at least
+        one point, one rectangle edge and one line thickness or extent before
+        the proposal can be accepted.
+      </p>
+    </section>
 
-    <h2>5. SVG render (D-38)</h2>
-    <p>
-      One render plan paints as inline SVG everywhere in the product UI
-      (gallery, About, editor, export). Planes sit below lines; thickness comes
-      from derived geometry only. Optional <code>clip.shape</code>
-      (rect / circle / triangle) masks the AABB via <code>clipPath</code> for
-      silhouette pedagogy — neoplastic catalog works stay rectangular unless
-      clipped in the editor lab.
-    </p>
-
-    <h2>6. Uncertainty and rights</h2>
-    <p>
-      Every published study carries EU and US rights rows and a credit that the
-      artefact is a geometric study after the named work — not a museum
-      photograph (D-32). Incomplete rights keep a work out of the public build.
-    </p>
+    <section aria-labelledby="method-rights">
+      <h2 id="method-rights">5. Rights and publication</h2>
+      <p>
+        Each work records its EU and US rights status, who checked it, the check
+        date and a credit line. EU public-domain status does not automatically
+        settle the US position, and rights in a museum photograph are a separate
+        question from rights in the measured composition.
+      </p>
+      <p>
+        The repository publishes a geometric study credited as a study after
+        the named work, not a museum photograph. Reproduction images are kept
+        outside Git and are not hotlinked by the public page. A work with
+        unresolved rights stays out of the public catalog until its rights row
+        is cleared.
+      </p>
+    </section>
   </article>
 </ShellLayout>
