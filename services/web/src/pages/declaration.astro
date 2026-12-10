@@ -1,21 +1,78 @@
 ---
 import ShellLayout from "../layouts/ShellLayout.astro";
 import ScaffoldBanner from "../components/ScaffoldBanner.astro";
+import NeoplasticField from "../components/neoplastic/NeoplasticField.astro";
+import "../styles/declaration.css";
 ---
 <ShellLayout title="Declaration — Neoplastix" current="declaration">
   <ScaffoldBanner seat={5} handle="itzy-4Qunn7" title="M9 scaffold" />
-  <article class="prose">
+  <article class="prose declaration-layout">
+
+  <div class="declaration-art">
+  <NeoplasticField mode="static" />
+  </div>
+
+  <section class="declaration-intro">
     <h1>Declaration</h1>
-    <p class="lede">
-      Visitor, research, AI-use, and data statements land here (Seat 5 · S5-T2).
-      Counts-only kiosk telemetry if any — no PII.
-    </p>
-    <h2>Sections to fill</h2>
-    <ul class="rule-list">
-      <li>Visitor product statement (Neoplastix)</li>
-      <li>Research / measurement ethics</li>
-      <li>AI-assisted authorship disclosure</li>
-      <li>Data &amp; telemetry (if kiosk)</li>
-    </ul>
+
+<p class="lede">
+  Draft declaration for review: information about Neoplastix,
+  research, AI assistance and data.
+</p>
+  </section>
+
+  <section class="declaration-about">
+<h2>About Neoplastix</h2>
+<p>
+  Neoplastix is a student-built project developed as part of the
+  Mondrian Project at UDIT / ECSIT. It explores how neoplastic
+  compositions can be studied and represented with web technologies.
+</p>
+  </section>
+
+  <section class="declaration-ai">
+<h2>AI-assisted authorship</h2>
+<p>
+  Students are responsible for explaining and reviewing their work.
+  Assisted pull requests include an AI Review Log to record relevant
+  suggestions, decisions and human verification. AI assistants do not
+  approve or merge pull requests.
+</p>
+  </section>
+
+  <section class="declaration-research">
+<h2>Research and teaching</h2>
+<p>
+  The project may also contribute to research on teaching and learning.
+  The research scope, participant information and conditions for the
+  use of traces are pending confirmation before this declaration is final.
+</p>
+  </section>
+
+  <section class="declaration-public">
+<h2>Public and private information</h2>
+<p>
+  The project repository is public. Code, plans, declarations and
+  accepted measured works may be visible there. Signed acceptances,
+  grades and mappings between identities and research pseudonyms must
+  not be published in the repository.
+</p>
+  </section>
+
+  <section class="declaration-data">
+<h2>Visitor and kiosk data</h2>
+<p>
+  The information collected by the deployed site and kiosk, including
+  any aggregate counts, is pending verification before publication of
+  the final declaration.
+</p>
+  </section>
+
+  <section class="declaration-contact">
+<h2>Contact</h2>
+<p>
+  Project or institutional contact: pending confirmation.
+</p>
+ </section>
   </article>
 </ShellLayout>
