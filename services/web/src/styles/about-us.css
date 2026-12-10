@@ -1,0 +1,119 @@
+.about-layout{
+    display:grid;
+    grid-template-columns: 1fr;
+    max-width: none;
+    gap: clamp(6px, 0.85vw, 14px);
+    background: var(--nx-role-black);
+
+}
+
+.about-layout >section {
+    background-color: var(--nx-color-canvas);
+    padding: var(--nx-space-4);
+}
+
+.about-part1 {
+    display:grid;
+    grid-template-columns: 1fr;
+    max-width: none;
+    gap: clamp(6px, 0.85vw, 14px);
+    background: var(--nx-role-black);
+
+}
+.about-part1 > section {
+    background-color: var(--nx-color-canvas);
+    padding: var(--nx-space-4);
+
+}
+
+.about-art {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-team-link {
+    display: inline-block;
+    padding: var(--nx-space-3) var(--nx-space-4);
+    background-color: var(--nx-role-white);
+    color: var(--nx-role-black);
+    text-decoration: none;
+    margin-top: auto;
+    align-self: center;
+}
+
+.about-team-link:focus-visible {
+    outline: 3px solid var(--nx-color-focus);
+    outline-offset: 3px;
+}
+
+.shell-main:has(.about-layout) {
+    max-width: none;
+    padding-inline: var(--nx-space-4);
+}
+
+.about-team-grid {
+    display:grid;
+    grid-template-columns: 1fr;
+    max-width:none;
+    gap: var(--nx-space-1);
+    background: var(--nx-role-black);
+    list-style: none;
+    padding:0%;
+    
+}
+
+
+.rule-list.about-team-grid >li {
+    background-color: var(--nx-color-canvas);
+    padding: var(--nx-space-4);
+    list-style: none;
+    margin-bottom: 0%;
+
+} 
+
+.about-team-grid > li:last-child {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 64rem) {
+  
+    .about-team-grid {
+        grid-template-columns: 50fr 35fr;
+    
+    }
+    .about-project {
+    grid-area: presentacion;
+}
+.about-proposition {
+    grid-area: propuesta;
+}
+
+.about-team {
+    grid-area: equipo;
+}
+
+.about-art {
+    grid-area: arte;
+}
+
+.about-part1 {
+    grid-template-columns: 50fr 35fr 27fr;
+    grid-template-areas: "arte presentacion presentacion" "arte propuesta propuesta" "equipo equipo equipo";
+   grid-area: principal;
+}
+
+.about-research {
+    grid-area: investigacion;
+}
+
+.about-ai {
+    grid-area: ia;
+}
+
+.about-layout {
+    grid-template-columns: 35fr 27fr;
+    grid-template-areas: "principal investigacion" "principal ia";
+}
+}
+
+

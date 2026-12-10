@@ -1,30 +1,123 @@
 <script>
-  import { deriveRenderPlan, renderSvg } from "@mondrian/matrix";
+  import {
+    buildCsvDocument,
+    buildExportSvg,
+    buildHtmlDocument,
+    deriveRenderPlan,
+    downloadFile,
+    renderSvg,
+  } from "@mondrian/matrix";
+  import { onMount } from "svelte";
+  import { FORMATS, readFormat, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
 
-  // Receive the measured work from Astro; matrix owns geometry and SVG generation.
+  // Matrix renders the measured work; changing format only stretches its preview.
   let { work, galleryHref, galleryIndexHref } = $props();
-  let svg = $derived(renderSvg(deriveRenderPlan(work)));
-  // Preserve the source aspect ratio when the viewport changes.
-  let ratio = $derived(work.canvas.width / work.canvas.height);
+  let formatId = $state("original");
+  let studyHref = $state("");
+  // The preview and URL use the same frame whenever the selected format changes.
+  let selection = $derived(formatFrame(work, formatId));
+  let plan = $derived(deriveRenderPlan(work));
+  let svg = $derived(liquidFillSvg(renderSvg(plan)));
+  // Download the same liquid-fill SVG the stage shows, with export styles inlined.
+  let exportSvg = $derived(
+    liquidFillSvg(
+      buildExportSvg(plan, {
+        sourceCredit: `${work.title} (${work.year})`,
+        variationId: "original",
+        recipe: "",
+        appVersion: "0.0.0",
+      }),
+    ),
+  );
 
-  // Each group describes a menu title and its options. Nested each blocks render the controls.
-  // Presentation only. Editing behavior belongs to subsequent scoped PRs.
+  function syncStudyLink(search) {
+    const link = new URL(galleryHref, window.location.href);
+    link.search = search;
+    studyHref = link.href;
+  }
+
+  function chooseFormat(id) {
+    formatId = id;
+    const url = new URL(window.location.href);
+    url.search = formatSearch(url.search, selection);
+    // Keep the shareable URL current without adding a Back-button step per click.
+    window.history.replaceState(window.history.state, "", url);
+    syncStudyLink(url.search);
+  }
+
+  onMount(() => {
+    // Browser URL is authoritative for the statically generated Create route.
+    function restoreFormat() {
+      formatId = readFormat(window.location.search);
+      syncStudyLink(window.location.search);
+    }
+    restoreFormat();
+    window.addEventListener("popstate", restoreFormat);
+    return () => window.removeEventListener("popstate", restoreFormat);
+  });
+
+  // Format has its own controls below; the other groups are still placeholders.
   const groups = [
     { title: "Surface", options: ["Sticker 50 × 50 mm", "Sticker 70 × 70 mm", "Sticker 100 × 70 mm", "A6", "A5", "A4", "Landscape", "Digital square", "Digital 4:5", "Digital 16:9", "Digital 9:16", "Custom surface"] },
-    { title: "Format", options: ["Original", "1:1", "5:4", "4:5", "16:9", "9:16", "Custom"] },
+    { title: "Format" },
     { title: "Variations", options: ["Original", "Mirror horizontal", "Mirror vertical", "Rotate 180°", "Invert contrast"] },
     { title: "Colour and lines", options: ["Hue", "Invert palette", "Line weight"] },
     { title: "Plane clip lab", options: ["Rectangle", "Circle", "Triangle"] },
   ];
+
+  function downloadSvg() {
+    downloadFile(exportSvg, `${work.id}-study.svg`, "image/svg+xml;charset=utf-8");
+  }
+
+  function downloadHtml() {
+    const html = buildHtmlDocument({
+      svgMarkup: exportSvg,
+      title: work.title,
+      credit: `${work.title} (${work.year})`,
+      recipeUrl: window.location.href,
+    });
+    downloadFile(html, `${work.id}-study.html`, "text/html;charset=utf-8");
+  }
+
+  function downloadCsv() {
+    downloadFile(buildCsvDocument(plan), `${work.id}-study.csv`, "text/csv;charset=utf-8");
+  }
+
+  // Rasterize the export SVG. The canvas exists only for the PNG file.
+  function downloadPng() {
+    const width = 1200;
+    const height = Math.max(1, Math.round(width / selection.aspect));
+    const svgBlob = new Blob([exportSvg], { type: "image/svg+xml" });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) {
+        URL.revokeObjectURL(svgUrl);
+        return;
+      }
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0, width, height);
+      canvas.toBlob((pngBlob) => {
+        if (pngBlob) downloadFile(pngBlob, `${work.id}-study.png`, "image/png");
+        URL.revokeObjectURL(svgUrl);
+      }, "image/png");
+    };
+    image.onerror = () => URL.revokeObjectURL(svgUrl);
+    image.src = svgUrl;
+  }
 </script>
 
-<!-- Named sections associate their visible headings with assistive technology. -->
 <section class="editor-study" aria-labelledby="editor-title">
   <header class="editor-study__header">
     <div class="editor-title-block">
       <h1 id="editor-title">Create your composition</h1>
       <p>{work.title} · {work.year}</p>
-      <p class="notice">Layout preview — editing and output controls are not available yet.</p>
+      <p class="notice">Format controls available · SVG, HTML, CSV and PNG download.</p>
     </div>
     <div class="preview-heading">
       <!-- History controls remain disabled until their behavior is implemented. -->
@@ -34,7 +127,7 @@
         {/each}
       </div>
       <nav class="actions study-links" aria-label="Editor navigation">
-        <a href={galleryHref} data-recipe-gallery-link>View SVG study</a>
+        <a href={studyHref || galleryHref} data-recipe-gallery-link>View SVG study</a>
         <a href={galleryIndexHref}>Gallery</a>
       </nav>
     </div>
@@ -43,10 +136,9 @@
   <div class="workspace">
     <section class="preview" aria-labelledby="preview-title">
       <h2 id="preview-title" class="visually-hidden">Your composition</h2>
-      <!-- Stage centers the painting; the custom property passes its ratio to CSS. -->
+      <!-- CSS fits the selected aspect ratio inside the available stage. -->
       <div class="editor-study__stage">
-        <div class="editor-study__painting" style:--work-ratio={ratio}>
-          <!-- Render SVG produced by the existing matrix package. -->
+        <div class="editor-study__painting" style:--work-ratio={selection.aspect}>
           {@html svg}
         </div>
       </div>
@@ -66,14 +158,22 @@
         <details>
           <summary>0{i + 2} / {group.title}</summary>
           <div class="group-content">
-            {#if group.title === "Surface"}
+            {#if group.title === "Format"}
+              <div class="options chips" role="group" aria-label="Composition format">
+                {#each FORMATS as format}
+                  <button type="button" aria-pressed={formatId === format.id} onclick={() => chooseFormat(format.id)}>{format.label}</button>
+                {/each}
+                <button type="button" disabled>Custom</button>
+              </div>
+              <p class="notice" aria-live="polite">Selected: {FORMATS.find((format) => format.id === formatId)?.label}</p>
+            {:else if group.title === "Surface"}
               <div class="options">
                 {#each group.options as option}
                   <button type="button" disabled>{option}</button>
                 {/each}
               </div>
             {:else}
-              <div class="options" class:chips={group.title === "Format" || group.title === "Variations"}>
+              <div class="options" class:chips={group.title === "Variations"}>
                 {#each group.options as option}
                   {#if option === "Hue" || option === "Line weight"}
                     <label class="range-preview">{option}<input type="range" disabled /></label>
@@ -92,11 +192,11 @@
       <h2 id="output-title" class="visually-hidden">Your personal version</h2>
       <button type="button" disabled>Copy link</button>
       <button type="button" disabled>QR code</button>
-      <div class="export-select">
-        <select aria-label="Export format" disabled>
-          <option>Export</option>
-          {#each ["SVG", "PNG", "Standalone HTML", "CSV"] as format}<option>{format}</option>{/each}
-        </select>
+      <div class="actions" aria-label="Export study">
+        <button type="button" onclick={downloadSvg}>SVG</button>
+        <button type="button" onclick={downloadHtml}>HTML</button>
+        <button type="button" onclick={downloadCsv}>CSV</button>
+        <button type="button" onclick={downloadPng}>PNG</button>
       </div>
       <details class="print-settings">
         <summary>Print settings</summary>
@@ -167,7 +267,7 @@
   .editor-study__painting :global(svg) { display: block; width: 100%; height: 100%; }
   details { border-top: var(--nx-stroke-armature) solid var(--nx-color-muted); }
   summary { box-sizing: border-box; min-height: var(--nx-touch-min); padding: var(--nx-space-2); cursor: pointer; }
-  summary:focus-visible, a:focus-visible { outline: 2px solid var(--nx-color-focus); outline-offset: 2px; }
+  summary:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--nx-color-focus); outline-offset: 2px; }
   .group-content { display: grid; gap: var(--nx-space-2); padding: 0 var(--nx-space-2) var(--nx-space-2); }
   .group-content select { width: 100%; min-width: 0; }
   .actions, .options { display: flex; flex-wrap: wrap; gap: var(--nx-space-1); }
@@ -182,6 +282,8 @@
     font: inherit; font-size: var(--nx-text-sm); overflow-wrap: anywhere;
   }
   .study-links a { display: inline-flex; align-items: center; color: var(--nx-color-muted); background: transparent; border-color: transparent; text-decoration: underline; }
+  button:not(:disabled) { cursor: pointer; color: var(--nx-color-ink); }
+  button[aria-pressed="true"] { background: var(--nx-color-ink); color: var(--nx-color-canvas); border-color: var(--nx-color-ink); }
   button:disabled, select:disabled { cursor: not-allowed; opacity: 1; }
   .range-preview { display: grid; width: 100%; }
   .range-preview input { min-height: var(--nx-touch-min); width: 100%; margin: 0; accent-color: var(--nx-color-ink); }

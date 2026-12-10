@@ -1,0 +1,68 @@
+.contribute-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: none;
+    gap: clamp(6px, 0.85vw, 14px);
+    background: var(--nx-role-black);
+}
+
+.contribute-intro,
+.contribute-links,
+.contribute-tokens,
+.contribute-guide {
+    background: var(--nx-color-canvas);
+    padding: var(--nx-space-4);
+    margin: 0;
+}
+
+.contribute-guide p,
+.contribute-guide li {
+    max-width: 75ch;
+}
+
+.contribute-guide table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.contribute-guide th,
+.contribute-guide td {
+    padding: var(--nx-space-2);
+    text-align: left;
+    border-bottom: 1px solid var(--nx-color-ink);
+}
+
+.contribute-guide h2 {
+    border-top: 4px solid var(--nx-role-black);
+    padding-top: var(--nx-space-4);
+}
+
+@media (min-width: 64rem) {
+    .contribute-layout{
+        grid-template-columns: minmax(0, 28rem) minmax(0, 35fr) minmax(0, 27fr);
+        grid-template-areas:
+        "arte intro intro"
+        "arte enlaces tokens"
+        "guia guia guia";
+    }
+
+    .contribute-art {
+        grid-area: arte;
+    }
+
+    .contribute-intro{
+        grid-area: intro;
+    }
+
+    .contribute-links{
+        grid-area: enlaces;
+    }
+
+    .contribute-guide {
+        grid-area: guia;
+    }
+
+    .contribute-tokens {
+        grid-area: tokens;
+    }
+}

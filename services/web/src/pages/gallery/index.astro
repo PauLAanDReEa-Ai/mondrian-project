@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import ShellLayout from "../../layouts/ShellLayout.astro";
-import ScaffoldBanner from "../../components/ScaffoldBanner.astro";
 import Frame from "../../components/Frame.astro";
 import { withBase } from "../../lib/url";
 import type { WorkDoc } from "../../lib/work-plan";
@@ -10,25 +9,39 @@ const base = import.meta.env.BASE_URL;
 const works = await getCollection("works");
 ---
 <ShellLayout title="Gallery — Neoplastix" current="gallery">
-  <ScaffoldBanner seat={4} handle="Yassin-Skirej" title="Wave A scaffold" />
   <article class="prose">
     <h1>Gallery</h1>
     <p class="lede">
-      Measured source compositions as live SVG miniatures — the same plan
-      the editor island will draw (D-38).
+      Measured source compositions, rendered as live inline SVG from the shared
+      geometry plan (D-38).
+    </p>
+    <p>
+      Each miniature uses the same normalized points, rectangular planes and
+      explicit lines as its full study. The grid below arranges cards only: it
+      does not draw the artwork. No painting photograph or screenshot is used.
     </p>
   </article>
-  <div class="card-grid">
+  <div class="card-grid" aria-label="Measured geometric studies">
     {
       works.map((entry: { data: WorkDoc }) => {
-        const work = entry.data as WorkDoc;
+        const work = entry.data;
         return (
-          <a class="work-card" href={withBase(`/gallery/${work.id}/`, base)}>
+          <a
+            class="work-card"
+            href={withBase(`/gallery/${work.id}/`, base)}
+            aria-label={`Open geometric study after ${work.title}`}
+          >
             <Frame work={work} compact />
-            <h2>{work.title}</h2>
-            <p>
-              {work.year} · {work.source.collection}
-            </p>
+            <div class="work-card__copy">
+              <h2>{work.title}</h2>
+              <p>
+                {work.year} · {work.source.collection}
+              </p>
+              <p>
+                {work.canvas.width} × {work.canvas.height} {work.canvas.unit}
+              </p>
+              <span class="work-card__hint" aria-hidden="true">View study →</span>
+            </div>
           </a>
         );
       })

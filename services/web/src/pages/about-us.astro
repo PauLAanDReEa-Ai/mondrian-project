@@ -1,20 +1,34 @@
 ---
 import ShellLayout from "../layouts/ShellLayout.astro";
 import ScaffoldBanner from "../components/ScaffoldBanner.astro";
+import NeoplasticField  from "../components/neoplastic/NeoplasticField.astro";
 import { seats } from "../data/seats";
 import { withBase } from "../lib/url";
+import "../styles/about-us.css";
 
 const base = import.meta.env.BASE_URL;
 ---
 <ShellLayout title="About us — Neoplastix" current="about-us">
   <ScaffoldBanner seat={5} handle="itzy-4Qunn7" title="Wave A scaffold" />
-  <article class="prose">
+  <article class="prose about-layout">
+
+    <div class = "about-part1">
+      <div class="about-art">
+        <NeoplasticField mode="static"/>
+        <a class="about-team-link" href="#equipo">Ver equipo</a>
+
+
+      </div>
+
+      <section class = "about-project">
     <h1>About us</h1>
     <p class="lede">
       Neoplastix is the Front-End I 2026–27 semester integrator at UDIT /
       ECSIT — a cohort product, not a portfolio template.
     </p>
+    </section>
 
+    <section class = "about-proposition">
     <h2>Proposition</h2>
     <p>
       A neoplastic composition is a set of ratios. Students measure those ratios
@@ -22,9 +36,11 @@ const base = import.meta.env.BASE_URL;
       personal version away as URL, print or file. The professor proposes the
       spine; the cohort owns lanes of the monorepo.
     </p>
+    </section>
 
+  <section class = "about-team" id="equipo">
     <h2>Cohort seats</h2>
-    <ol class="rule-list">
+    <ol class="rule-list about-team-grid">
       {
         seats.map((s) => (
           <li>
@@ -40,7 +56,10 @@ const base = import.meta.env.BASE_URL;
       <a href={withBase("/assignments/", base)}>Assignments</a> ·
       <a href={withBase("/contribute/", base)}>How to contribute</a>.
     </p>
+  </section>
+</div>
 
+  <section class = "about-research">
     <h2>Research framing</h2>
     <p>
       Teaching continues under the same Strand B ethics terms used for Tao of
@@ -48,12 +67,15 @@ const base = import.meta.env.BASE_URL;
       not wait on a new dictamen for the stated scope. Research use of traces is
       separable from grading.
     </p>
+  </section>
 
+  <section class = "about-ai">
     <h2>AI disclosure</h2>
     <p>
       Assisted pull requests carry an AI Review Log. Local models may comment;
       they never approve or merge. The shared oral-defence rubric remains the
       only summative instrument.
     </p>
-  </article>
+  </section>
+ </article>
 </ShellLayout>

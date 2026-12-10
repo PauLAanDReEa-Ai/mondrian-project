@@ -17,12 +17,12 @@ const credit =
   `Geometric study after ${work.title} (${work.year}). Measurements: ${work.source.collection}.`;
 ---
 <figcaption class="study-caption" data-study-caption data-theta={t}>
-  <p>
+  <p class="study-caption__partition">
     <strong data-partition>{stats.partition}</strong>
   </p>
-  <p data-delta>{delta.sentence}</p>
-  <p>
+  <p class="study-caption__delta" data-delta>{delta.sentence}</p>
+  <p class="study-caption__note">
     Rotated colours are the study, not the painting. Non-colours do not rotate.
   </p>
-  <p data-credit>{credit}</p>
+  <p class="study-caption__credit" data-credit>{credit}</p>
 </figcaption>
