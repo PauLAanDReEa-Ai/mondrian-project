@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import {
+  buildHtmlDocument,
+  buildCsvDocument,
+  buildExportSvg,
   clampFrame,
   clampLineWeightScale,
   defaultState,
@@ -13,6 +16,7 @@ import {
   parseRecipe,
   renderSvg,
   serializeRecipe,
+  buildRecipeUrl,
   surfaceFromPreset,
   validateWork,
   vary,
@@ -150,5 +154,145 @@ describe("state / recipe", () => {
   it("theta banana → 0; wrap works", () => {
     expect(wrapTheta(Number("banana"))).toBe(0);
     expect(wrapTheta(370)).toBeCloseTo(10, 9);
+  });
+});
+
+/**
+ * U7-T2 (Paula): verifica que el SVG exportable conserva la composición
+ * y añade los metadatos necesarios para identificar la descarga.
+ */
+describe("export SVG", () => {
+  it("includes the render plan and export metadata", () => {
+    const plan = deriveRenderPlan(valid, 1);
+    const svg = buildExportSvg(plan, {
+      sourceCredit: "Mondrian Project",
+      variationId: "original",
+      recipe: "surface=sticker-50&var=original",
+      appVersion: "0.0.0",
+    });
+
+    expect(svg.startsWith("<svg")).toBe(true);
+    expect(svg).toContain("<metadata>");
+    expect(svg).toContain("<source-credit>Mondrian Project</source-credit>");
+    expect(svg).toContain("<variation-id>original</variation-id>");
+    expect(svg).toContain(
+      "<recipe>surface=sticker-50&amp;var=original</recipe>",
+    );
+    expect(svg).toContain("<app-version>0.0.0</app-version>");
+    expect(svg).toContain('data-kind="plane"');
+    expect(svg).toContain('data-kind="line"');
+  });
+});
+
+/**
+ * U7-T2 (Paula): verifica que las exportaciones CSV y HTML contienen
+ * los datos de la composición y el SVG completo.
+ */
+describe("client exports", () => {
+  it("builds a CSV from the render plan", () => {
+    const plan = deriveRenderPlan(valid, 1);
+    const csv = buildCsvDocument(plan);
+
+    expect(csv.startsWith('"id","kind","role","x0","y0","x1","y1"')).toBe(true);
+    expect(csv).toContain('"plane"');
+    expect(csv).toContain('"line"');
+    expect(csv.split("\n").length).toBe(plan.items.length + 1);
+  });
+
+  it("builds standalone HTML containing the complete SVG", () => {
+    const plan = deriveRenderPlan(valid, 1);
+    const svg = buildExportSvg(plan, {
+      sourceCredit: "Mondrian Project",
+      variationId: "original",
+      recipe: "surface=sticker-50",
+      appVersion: "0.0.0",
+    });
+
+    const html = buildHtmlDocument({
+      svgMarkup: svg,
+      title: "Mondrian study",
+      credit: "Mondrian Project",
+      recipeUrl: "https://example.test/create/demo/",
+    });
+
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain("<title>Mondrian study</title>");
+    expect(html).toContain("<svg");
+    expect(html).toContain("<metadata>");
+    expect(html).toContain("Mondrian Project");
+  });
+});
+
+
+/** U7-T3 (Paula): la QR transporta una receta compacta, nunca el dibujo completo. */
+describe("U7-T3 QR recipe", () => {
+  it("keeps the MVP recipe short and free of graphic payloads", () => {
+    const surface = withOrientation(surfaceFromPreset("sticker-50"), "square");
+    const state = defaultState(valid, surface);
+    const recipe = {
+      surface,
+      compositionState: {
+        ...state,
+        variationId: "mirror-h",
+        theta: 12,
+        paletteMode: "inverted",
+        reflectX: true,
+      },
+    };
+    const query = serializeRecipe(recipe);
+    expect(query.length).toBeLessThanOrEqual(150);
+    expect(query).not.toContain("<svg");
+    expect(query).not.toContain("geometry");
+    expect(query).not.toContain("rectangles");
+    expect(query).not.toContain("data:image");
+    expect(query).not.toContain("%7B");
+  });
+
+  it("round-trips the recipe selectors and transforms", () => {
+    const surface = withOrientation(surfaceFromPreset("sticker-50"), "square");
+    const state = defaultState(valid, surface);
+    const recipe = {
+      surface,
+      compositionState: {
+        ...state,
+        variationId: "mirror-h",
+        theta: 12,
+        paletteMode: "inverted",
+        reflectX: true,
+      },
+    };
+    const back = parseRecipe(serializeRecipe(recipe), valid);
+    expect(back.compositionState.workId).toBe(recipe.compositionState.workId);
+    expect(back.compositionState.variationId).toBe("mirror-h");
+    expect(back.compositionState.theta).toBeCloseTo(12, 3);
+    expect(back.compositionState.paletteMode).toBe("inverted");
+    expect(back.compositionState.reflectX).toBe(true);
+  });
+
+  it("still reads the previous verbose recipe format", () => {
+    const back = parseRecipe(
+      "?surface=a4&orient=portrait&var=mirror-h&theta=12&pal=inverted&rx=1",
+      valid,
+    );
+    expect(back.surface.width).toBe(210);
+    expect(back.compositionState.variationId).toBe("mirror-h");
+    expect(back.compositionState.paletteMode).toBe("inverted");
+    expect(back.compositionState.reflectX).toBe(true);
+  });
+});
+
+/** U7-T3 (Paula): el enlace QR apunta al origen público y solo lleva la receta. */
+describe("U7-T3 canonical recipe URL", () => {
+  it("builds a public recipe URL without graphic payloads", () => {
+    const surface = withOrientation(surfaceFromPreset("sticker-50"), "square");
+    const state = defaultState(valid, surface);
+    const url = buildRecipeUrl({
+      recipe: { surface, compositionState: state },
+    });
+    expect(url.startsWith("https://neoplastix.crea-comm.net/create?")).toBe(true);
+    expect(url.length).toBeLessThanOrEqual(190);
+    expect(url).not.toContain("<svg");
+    expect(url).not.toContain("%7B");
+    expect(url).not.toContain("localhost");
   });
 });

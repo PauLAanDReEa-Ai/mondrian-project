@@ -13,19 +13,14 @@ const FORMAT_ASPECT = {
   custom: null,
 };
 
-/**
- * @param {object} work
- * @param {object} surface
- */
 export function defaultState(work, surface) {
   const aspect = work.canvas.width / work.canvas.height;
   const area = printableArea(surface);
-  const frame = maximizeFrame(aspect, area);
   return {
     workId: work.id,
     formatId: "original",
     variationId: "original",
-    frame,
+    frame: maximizeFrame(aspect, area),
     theta: 0,
     paletteMode: "direct",
     reflectX: false,
@@ -35,22 +30,10 @@ export function defaultState(work, surface) {
   };
 }
 
-/**
- * Largest centred rectangle of `aspect` (w/h) inside `area`.
- * @param {number} aspect
- * @param {{x,y,width,height}} area
- */
 export function maximizeFrame(aspect, area) {
   const boxAspect = area.width / area.height;
-  let width;
-  let height;
-  if (aspect >= boxAspect) {
-    width = area.width;
-    height = width / aspect;
-  } else {
-    height = area.height;
-    width = height * aspect;
-  }
+  const width = aspect >= boxAspect ? area.width : area.height * aspect;
+  const height = aspect >= boxAspect ? width / aspect : area.height;
   return {
     x: area.x + (area.width - width) / 2,
     y: area.y + (area.height - height) / 2,
@@ -59,9 +42,6 @@ export function maximizeFrame(aspect, area) {
   };
 }
 
-/**
- * Keep frame inside printable area (edges clamped).
- */
 export function clampFrame(frame, surface) {
   const area = printableArea(surface);
   let { x, y, width, height } = frame;
@@ -72,10 +52,6 @@ export function clampFrame(frame, surface) {
   return { x, y, width, height };
 }
 
-/**
- * @param {object} work
- * @param {object} state
- */
 export function sanitizeState(work, state) {
   const out = structuredClone(state);
   out.theta = wrapTheta(out.theta);
@@ -87,85 +63,89 @@ export function sanitizeState(work, state) {
 
 export function wrapTheta(theta) {
   if (!Number.isFinite(theta)) return 0;
-  const t = ((theta % 360) + 360) % 360;
-  return t;
+  return ((theta % 360) + 360) % 360;
 }
 
-/** Deterministic query-string recipe. */
+/** Compact recipe for links and QR codes; never stores SVG or work JSON. */
 export function serializeRecipe(recipe) {
   const s = recipe.surface;
   const c = recipe.compositionState;
   const q = new URLSearchParams();
-  q.set("surface", s.preset);
-  q.set("orient", s.orientation);
-  q.set("w", String(s.width));
-  q.set("h", String(s.height));
-  q.set("mt", String(s.margins.top));
-  q.set("mr", String(s.margins.right));
-  q.set("mb", String(s.margins.bottom));
-  q.set("ml", String(s.margins.left));
-  q.set("work", c.workId);
-  q.set("fmt", c.formatId);
-  q.set("var", c.variationId);
-  q.set("fx", String(c.frame.x));
-  q.set("fy", String(c.frame.y));
-  q.set("fw", String(c.frame.width));
-  q.set("fh", String(c.frame.height));
-  q.set("theta", String(c.theta));
-  q.set("pal", c.paletteMode);
-  q.set("rx", c.reflectX ? "1" : "0");
-  q.set("ry", c.reflectY ? "1" : "0");
-  q.set("lw", String(c.lineWeightScale));
+  q.set("v", "1");
+  q.set("s", s.preset);
+  q.set("w", c.workId);
+  if (s.orientation && s.orientation !== "square") q.set("o", s.orientation);
+  if (c.formatId !== "original") q.set("f", c.formatId);
+  if (c.variationId !== "original") q.set("r", c.variationId);
+  q.set("x", compactNumber(c.frame.x));
+  q.set("y", compactNumber(c.frame.y));
+  q.set("a", compactNumber(c.frame.width));
+  q.set("b", compactNumber(c.frame.height));
+  if (c.theta) q.set("t", compactNumber(c.theta));
+  if (c.paletteMode === "inverted") q.set("p", "i");
+  if (c.reflectX) q.set("rx", "1");
+  if (c.reflectY) q.set("ry", "1");
+  if (c.lineWeightScale !== 1) q.set("l", compactNumber(c.lineWeightScale));
   return q.toString();
 }
 
-/**
- * @param {string} query
- * @param {object} work fallback work for defaults
- */
+/** Parse compact U7-T3 recipes and the previous verbose recipe format. */
 export function parseRecipe(query, work) {
   const q = new URLSearchParams(query.startsWith("?") ? query.slice(1) : query);
-  const preset = q.get("surface") || "sticker-50";
+  const compact = q.has("s");
+  const preset = q.get(compact ? "s" : "surface") || "sticker-50";
   let surface;
   try {
     surface = surfaceFromPreset(preset);
   } catch {
     surface = surfaceFromPreset("sticker-50");
   }
-  if (q.has("w")) surface.width = num(q.get("w"), surface.width);
-  if (q.has("h")) surface.height = num(q.get("h"), surface.height);
-  surface = withOrientation(surface, q.get("orient") || surface.orientation);
-  surface.margins = {
-    top: num(q.get("mt"), surface.margins.top),
-    right: num(q.get("mr"), surface.margins.right),
-    bottom: num(q.get("mb"), surface.margins.bottom),
-    left: num(q.get("ml"), surface.margins.left),
-  };
+  surface = withOrientation(surface, q.get(compact ? "o" : "orient") || surface.orientation);
+  if (!compact) {
+    surface.margins = {
+      top: num(q.get("mt"), surface.margins.top),
+      right: num(q.get("mr"), surface.margins.right),
+      bottom: num(q.get("mb"), surface.margins.bottom),
+      left: num(q.get("ml"), surface.margins.left),
+    };
+  }
   const base = defaultState(work, surface);
   const compositionState = sanitizeState(work, {
     ...base,
-    workId: q.get("work") || work.id,
-    formatId: q.get("fmt") || base.formatId,
-    variationId: q.get("var") || base.variationId,
-    frame: clampFrame(
-      {
-        x: num(q.get("fx"), base.frame.x),
-        y: num(q.get("fy"), base.frame.y),
-        width: num(q.get("fw"), base.frame.width),
-        height: num(q.get("fh"), base.frame.height),
-      },
-      surface,
-    ),
-    theta: wrapTheta(num(q.get("theta"), 0)),
-    paletteMode: q.get("pal") === "inverted" ? "inverted" : "direct",
+    workId: q.get(compact ? "w" : "work") || work.id,
+    formatId: q.get(compact ? "f" : "fmt") || base.formatId,
+    variationId: q.get(compact ? "r" : "var") || base.variationId,
+    frame: clampFrame({
+      x: num(q.get(compact ? "x" : "fx"), base.frame.x),
+      y: num(q.get(compact ? "y" : "fy"), base.frame.y),
+      width: num(q.get(compact ? "a" : "fw"), base.frame.width),
+      height: num(q.get(compact ? "b" : "fh"), base.frame.height),
+    }, surface),
+    theta: wrapTheta(num(q.get(compact ? "t" : "theta"), 0)),
+    paletteMode: compact ? (q.get("p") === "i" ? "inverted" : "direct") : q.get("pal") === "inverted" ? "inverted" : "direct",
     reflectX: q.get("rx") === "1",
     reflectY: q.get("ry") === "1",
-    lineWeightScale: num(q.get("lw"), 1),
+    lineWeightScale: num(q.get(compact ? "l" : "lw"), 1),
   });
   return { surface, compositionState };
+}
+
+function compactNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "0";
+  return String(Number(number.toFixed(3)));
 }
 
 function num(v, fallback) {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
+}
+
+
+/** U7-T3 (Paula): construye el enlace canónico con receta, nunca con SVG ni JSON. */
+export function buildRecipeUrl({ origin = "https://neoplastix.crea-comm.net", pathname = "/create", recipe }) {
+  const normalizedPath = pathname.startsWith("/") ? pathname : "/" + pathname;
+  const base = origin.replace(/\\+$/, "") + normalizedPath;
+  const query = serializeRecipe(recipe).replace(/^\?/, "");
+  return base + "?" + query;
 }

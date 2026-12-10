@@ -1,5 +1,12 @@
 <script>
-  import { deriveRenderPlan, renderSvg } from "@mondrian/matrix";
+  import {
+    buildCsvDocument,
+    buildExportSvg,
+    buildHtmlDocument,
+    deriveRenderPlan,
+    downloadFile,
+    renderSvg,
+  } from "@mondrian/matrix";
   import { onMount } from "svelte";
   import { FORMATS, readFormat, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
 
@@ -9,7 +16,19 @@
   let studyHref = $state("");
   // The preview and URL use the same frame whenever the selected format changes.
   let selection = $derived(formatFrame(work, formatId));
-  let svg = $derived(liquidFillSvg(renderSvg(deriveRenderPlan(work))));
+  let plan = $derived(deriveRenderPlan(work));
+  let svg = $derived(liquidFillSvg(renderSvg(plan)));
+  // Download the same liquid-fill SVG the stage shows, with export styles inlined.
+  let exportSvg = $derived(
+    liquidFillSvg(
+      buildExportSvg(plan, {
+        sourceCredit: `${work.title} (${work.year})`,
+        variationId: "original",
+        recipe: "",
+        appVersion: "0.0.0",
+      }),
+    ),
+  );
 
   function syncStudyLink(search) {
     const link = new URL(galleryHref, window.location.href);
@@ -45,6 +64,52 @@
     { title: "Colour and lines", options: ["Hue", "Invert palette", "Line weight"] },
     { title: "Plane clip lab", options: ["Rectangle", "Circle", "Triangle"] },
   ];
+
+  function downloadSvg() {
+    downloadFile(exportSvg, `${work.id}-study.svg`, "image/svg+xml;charset=utf-8");
+  }
+
+  function downloadHtml() {
+    const html = buildHtmlDocument({
+      svgMarkup: exportSvg,
+      title: work.title,
+      credit: `${work.title} (${work.year})`,
+      recipeUrl: window.location.href,
+    });
+    downloadFile(html, `${work.id}-study.html`, "text/html;charset=utf-8");
+  }
+
+  function downloadCsv() {
+    downloadFile(buildCsvDocument(plan), `${work.id}-study.csv`, "text/csv;charset=utf-8");
+  }
+
+  // Rasterize the export SVG. The canvas exists only for the PNG file.
+  function downloadPng() {
+    const width = 1200;
+    const height = Math.max(1, Math.round(width / selection.aspect));
+    const svgBlob = new Blob([exportSvg], { type: "image/svg+xml" });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) {
+        URL.revokeObjectURL(svgUrl);
+        return;
+      }
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0, width, height);
+      canvas.toBlob((pngBlob) => {
+        if (pngBlob) downloadFile(pngBlob, `${work.id}-study.png`, "image/png");
+        URL.revokeObjectURL(svgUrl);
+      }, "image/png");
+    };
+    image.onerror = () => URL.revokeObjectURL(svgUrl);
+    image.src = svgUrl;
+  }
 </script>
 
 <section class="editor-study" aria-labelledby="editor-title">
@@ -52,7 +117,7 @@
     <div class="editor-title-block">
       <h1 id="editor-title">Create your composition</h1>
       <p>{work.title} · {work.year}</p>
-      <p class="notice">Format controls available · Other editing and output tools pending.</p>
+      <p class="notice">Format controls available · SVG, HTML, CSV and PNG download.</p>
     </div>
     <div class="preview-heading">
       <!-- History controls remain disabled until their behavior is implemented. -->
@@ -127,11 +192,11 @@
       <h2 id="output-title" class="visually-hidden">Your personal version</h2>
       <button type="button" disabled>Copy link</button>
       <button type="button" disabled>QR code</button>
-      <div class="export-select">
-        <select aria-label="Export format" disabled>
-          <option>Export</option>
-          {#each ["SVG", "PNG", "Standalone HTML", "CSV"] as format}<option>{format}</option>{/each}
-        </select>
+      <div class="actions" aria-label="Export study">
+        <button type="button" onclick={downloadSvg}>SVG</button>
+        <button type="button" onclick={downloadHtml}>HTML</button>
+        <button type="button" onclick={downloadCsv}>CSV</button>
+        <button type="button" onclick={downloadPng}>PNG</button>
       </div>
       <details class="print-settings">
         <summary>Print settings</summary>
