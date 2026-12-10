@@ -1,0 +1,61 @@
+.declaration-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  gap: clamp(6px, 0.85vw, 14px);
+  background: var(--nx-role-black);
+}
+
+.declaration-art,
+.declaration-content {
+  min-width: 0;
+}
+
+.declaration-layout > section {
+  background: var(--nx-color-canvas);
+  padding: var(--nx-space-4);
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .declaration-layout {
+    grid-template-columns: 50fr 35fr 27fr;
+    grid-template-areas:
+      "composicion declaracion declaracion"
+      "composicion about ai"
+      "research public visitor"
+      "contact contact contact";
+  }
+
+  .declaration-art {
+    grid-area: composicion;
+  }
+
+  .declaration-intro {
+    grid-area: declaracion;
+  }
+
+  .declaration-about {
+    grid-area: about;
+  }
+
+  .declaration-ai {
+    grid-area: ai;
+  }
+
+  .declaration-research {
+    grid-area: research;
+  }
+
+  .declaration-public {
+    grid-area: public;
+  }
+
+  .declaration-data {
+    grid-area: visitor;
+  }
+
+  .declaration-contact {
+    grid-area: contact;
+  }
+}
