@@ -1,12 +1,13 @@
-/* Study frame — inline SVG from shared render plan (D-38) */
+/* Study frame — inline SVG from the shared render plan (D-38). */
 
 @scope (.study) {
   :scope {
-    /* inline-size only: `size` + min-height made 100cqb = 0 (paper collapsed). */
+    /* The study container is the query boundary for its own chrome/caption. */
     container-type: inline-size;
     container-name: study;
     display: grid;
-    place-items: center;
+    justify-items: stretch;
+    align-content: center;
     width: 100%;
     min-height: min(70dvh, 36rem);
     background: color-mix(in srgb, var(--nx-color-ink) 4%, var(--nx-color-canvas));
@@ -22,6 +23,7 @@
 
   .study__paper {
     --study-max: min(70dvh, 36rem);
+    /* Container queries never change this source-derived aspect ratio. */
     aspect-ratio: var(--paper-ratio, 1);
     width: min(100%, calc(var(--paper-ratio, 1) * var(--study-max)));
     height: auto;
@@ -55,16 +57,52 @@
 }
 
 .study-caption {
-  max-width: 42rem;
+  width: min(100%, 42rem);
   margin: 1rem auto 0;
   font-size: 0.95rem;
   line-height: 1.45;
   color: var(--nx-color-muted);
 }
 
+.study-caption p {
+  margin: 0 0 0.5rem;
+}
+
 .study-caption strong {
   color: var(--nx-color-ink);
   font-weight: 500;
+}
+
+/* The study width, not the viewport, decides when caption chrome can expand. */
+@container study (min-width: 40rem) {
+  .study-caption {
+    width: min(100%, 58rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(15rem, 0.7fr);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .study-caption__partition,
+  .study-caption__delta {
+    grid-column: 1;
+  }
+
+  .study-caption__note,
+  .study-caption__credit {
+    grid-column: 2;
+  }
+}
+
+@container study (max-width: 30rem) {
+  .study__stage {
+    padding: 0.5rem;
+  }
+
+  .study-caption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+  }
 }
 
 .study.gallery-mini {

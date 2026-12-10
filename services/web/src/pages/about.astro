@@ -1,9 +1,7 @@
 ---
 import ShellLayout from "../layouts/ShellLayout.astro";
-import ScaffoldBanner from "../components/ScaffoldBanner.astro";
 ---
 <ShellLayout title="About — Neoplastix" current="about">
-  <ScaffoldBanner seat={3} handle="medinaxd29" title="Wave A scaffold" />
   <article class="prose about-story">
     <header data-scene class="about-scene">
       <p class="about-epigraph" data-speed="0.55">
@@ -42,8 +40,9 @@ import ScaffoldBanner from "../components/ScaffoldBanner.astro";
         Point positions and line thicknesses are normalized. Adjacent boundary
         deltas become track weights. The same arithmetic feeds one SVG plan
         (gallery, About, editor, export — D-38). Classical prior art for this
-        representation is Andrzejewski et al. (2010) on neoplastic structure —
-        geometry only, not authenticity scoring.
+        representation is the study of neo-plastic structure by Andrzejewski et
+        al. (Andrzejewski et al. 2010) — used here for geometry only, not
+        authenticity scoring.
       </p>
     </section>
 
@@ -72,7 +71,9 @@ import ScaffoldBanner from "../components/ScaffoldBanner.astro";
       <div class="about-layer about-layer--bg" data-speed="0.5" aria-hidden="true"></div>
       <h2 data-speed="1">5. Colour becomes an angle</h2>
       <p data-speed="0.95">
-        Chromatic roles rotate by θ in HSL; black, white and gray stay put. The
+        Mondrian’s plastic means set the rectangular plane in primary colours
+        against non-colour (Mondrian 1986, 143). This study departs from that
+        palette on purpose. Chromatic roles rotate by θ in HSL; black, white and gray stay put. The
         directed Δ between two measured hues is invariant under that rotation —
         with the honest limit that HSL lightness is not perceived lightness.
       </p>
@@ -95,6 +96,23 @@ import ScaffoldBanner from "../components/ScaffoldBanner.astro";
         presets (stickers first). Millimetre claims wait on calibration.
       </p>
     </section>
+
+    <section class="about-references" aria-labelledby="about-references-title">
+      <h2 id="about-references-title">References</h2>
+      <p>
+        Andrzejewski, David, David G. Stork, Xiaojin Zhu, and Ron Spronk. 2010.
+        “Inferring Compositional Style in the Neo-Plastic Paintings of Piet
+        Mondrian by Machine Learning.” In <i>Computer Vision and Image Analysis
+        of Art</i>, edited by David G. Stork, Jim Coddington, and Anna
+        Bentkowska-Kafel. Proceedings of SPIE 7531, 75310G.
+        <a href="https://doi.org/10.1117/12.840558">https://doi.org/10.1117/12.840558</a>.
+      </p>
+      <p>
+        Mondrian, Piet. 1986. <i>The New Art—The New Life: The Collected
+        Writings of Piet Mondrian</i>. Edited and translated by Harry Holtzman
+        and Martin S. James. Boston: G. K. Hall.
+      </p>
+    </section>
   </article>
   <script>
     import "../scripts/about-parallax.js";
@@ -113,6 +131,10 @@ import ScaffoldBanner from "../components/ScaffoldBanner.astro";
   .about-cite {
     color: var(--mp-color-muted);
     font-size: 0.9rem;
+  }
+  .about-references {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
   }
   .about-scene {
     position: relative;
