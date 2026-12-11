@@ -298,7 +298,7 @@ describe("U7-T3 canonical recipe URL", () => {
 
   it("strips a trailing slash on the origin before joining the path", () => {
     const surface = surfaceFromPreset("sticker-50");
-    const state = defaultState(kunsthaus, surface);
+    const state = defaultState(valid, surface);
     const url = buildRecipeUrl({
       origin: "https://neoplastix.crea-comm.net/",
       recipe: { surface, compositionState: state },
