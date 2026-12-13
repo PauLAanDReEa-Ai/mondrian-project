@@ -18,6 +18,7 @@
     togglePalette, invertedNeutral, withPreviewFills,
   } from "./colour.js";
   import { VARIATIONS, readVariation, variationSearch, variationWork } from "./variations.js";
+  import { createHistory } from "./history.js";
   import { onMount } from "svelte";
   import { FORMATS, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
   import { CORNERS, resizeCorner, customSelection, restoreSelection } from "./resize.js";
@@ -28,7 +29,12 @@
   const area = printableArea(surface);
   // Derive the initial frame from the reactive work prop; edits override it.
   let editedSelection = $state(null);
-  let selection = $derived(editedSelection ?? formatFrame(work, "original", surface));
+  let original = $derived({
+    selection: formatFrame(work, "original", surface),
+    variationId: "original",
+    colour: colourState(work),
+  });
+  let selection = $derived(editedSelection ?? original.selection);
   let formatId = $derived(selection.formatId);
   let studyHref = $state("");
   let stage;
@@ -42,13 +48,88 @@
   let inverted = $derived(colour.paletteMode === "inverted");
   let maxWeight = $derived(maxLineWeightScale(variedWork));
   let plan = $derived(deriveRenderPlan(variedWork, colour.lineWeightScale));
-  let svg = $derived(liquidFillSvg(renderSvg(plan)));
+  let edits;
+  let canUndo = $state(false);
+  let compareOwner = $state(null);
+  let comparing = $derived(compareOwner !== null);
+  // Comparison only affects the preview. Keep the active recipe untouched.
+  let frame = $derived((comparing ? original.selection : selection).frame);
+  let previewColour = $derived(comparing ? original.colour : colour);
+  let previewInverted = $derived(!comparing && inverted);
+  let svg = $derived(liquidFillSvg(renderSvg(comparing ? deriveRenderPlan(work) : plan)));
   let painting;
 
-  function changeColour(patch) {
-    if (drag) return;
+  function snapshot() {
+    return { selection, variationId, colour };
+  }
+
+  function recordEdit() {
+    edits.commit(snapshot());
+    canUndo = edits.canUndo;
+  }
+
+  function applyEdit(next) {
+    editedSelection = next.selection;
+    variationId = next.variationId;
+    colour = next.colour;
+    const search = formatSearch(window.location.search, selection);
+    replaceSearch(colourSearch(variationSearch(search, variationId), colour));
+  }
+
+  function undo() {
+    if (drag || comparing) return;
+    const previous = edits.undo();
+    if (previous) applyEdit(previous);
+    canUndo = edits.canUndo;
+  }
+
+  function reset() {
+    if (drag || comparing) return;
+    applyEdit(original);
+    recordEdit();
+  }
+
+  function startCompare(event) {
+    if (drag || comparing || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    compareOwner = event.pointerId;
+  }
+
+  function compareByKey(event) {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    if (!drag && !comparing && !event.repeat) compareOwner = event.key;
+  }
+
+  function stopCompare(event) {
+    if (event.type === "blur" || (event.pointerId ?? event.key) === compareOwner) {
+      compareOwner = null;
+    }
+  }
+
+  // Range inputs update the URL live, but only their change event records a step.
+  let rangeStart;
+  function startRange() {
+    rangeStart = { colour, search: window.location.search };
+  }
+
+  function cancelRange() {
+    if (!rangeStart) return;
+    colour = rangeStart.colour;
+    replaceSearch(rangeStart.search);
+    rangeStart = null;
+  }
+
+  function finishRange() {
+    rangeStart = null;
+    recordEdit();
+  }
+
+  function changeColour(patch, continuous = false) {
+    if (drag || comparing) return;
     colour = colourState(variedWork, { ...colour, ...patch });
     replaceSearch(colourSearch(window.location.search, colour));
+    if (!continuous) recordEdit();
   }
 
   function toggleInversion() {
@@ -56,9 +137,10 @@
   }
 
   function chooseVariation(id) {
-    if (drag) return;
+    if (drag || comparing) return;
     variationId = id;
     replaceSearch(variationSearch(window.location.search, id));
+    recordEdit();
   }
 
   function syncStudyLink(search) {
@@ -77,16 +159,17 @@
 
   function writeSelection() {
     replaceSearch(formatSearch(window.location.search, selection));
+    recordEdit();
   }
 
   function chooseFormat(id) {
-    if (drag) return;
+    if (drag || comparing) return;
     editedSelection = formatFrame(work, id, surface);
     writeSelection();
   }
 
   function startResize(event, corner) {
-    if (drag || event.button !== 0) return;
+    if (drag || comparing || event.button !== 0) return;
     const bounds = stage.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     event.preventDefault();
@@ -103,17 +186,18 @@
     };
   }
 
+  function resizedSelection(initial, corner, dx, dy) {
+    const next = resizeCorner(initial.frame, corner, dx, dy, area);
+    // Pushing a corner against a bound must not convert a preset to Custom.
+    const changed = Object.keys(next).some(key => Math.abs(next[key] - initial.frame[key]) > 1e-9);
+    return changed ? customSelection(next, surface) : initial;
+  }
+
   function moveResize(event) {
     if (!drag || drag.pointerId !== event.pointerId) return;
     const dx = (event.clientX - drag.startX) / drag.bounds.width;
     const dy = (event.clientY - drag.startY) / drag.bounds.height;
-    if (!dx && !dy) {
-      editedSelection = drag.initial;
-      return;
-    }
-    editedSelection = customSelection(
-      resizeCorner(drag.initial.frame, drag.corner, dx, dy, area), surface,
-    );
+    editedSelection = resizedSelection(drag.initial, drag.corner, dx, dy);
   }
 
   function finishResize(event, cancel = false) {
@@ -131,13 +215,12 @@
   function resizeByKey(event, corner) {
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const direction = directions[event.key];
-    if (!direction || drag) return;
+    if (!direction || drag || comparing) return;
     event.preventDefault();
     const step = event.shiftKey ? 0.05 : 0.01;
-    editedSelection = customSelection(
-      resizeCorner(selection.frame, corner, direction[0] * step, direction[1] * step, area),
-      surface,
-    );
+    const next = resizedSelection(selection, corner, direction[0] * step, direction[1] * step);
+    if (next === selection) return;
+    editedSelection = next;
     writeSelection();
   }
 
@@ -145,10 +228,14 @@
     // Browser URL is authoritative for the statically generated Create route.
     function restoreFromUrl() {
       drag = null;
+      compareOwner = null;
+      rangeStart = null;
       editedSelection = restoreSelection(work, window.location.search, surface);
       variationId = readVariation(window.location.search);
       colour = readColour(variedWork, window.location.search);
       syncStudyLink(window.location.search);
+      edits = createHistory(snapshot());
+      canUndo = false;
     }
     restoreFromUrl();
     window.addEventListener("popstate", restoreFromUrl);
@@ -236,6 +323,8 @@
   }
 </script>
 
+<svelte:window onblur={stopCompare} />
+
 <section class="editor-study" aria-labelledby="editor-title">
   <header class="editor-study__header">
     <div class="editor-title-block">
@@ -244,11 +333,15 @@
       <p class="notice">Drag a corner to resize · SVG, HTML, CSV and PNG download.</p>
     </div>
     <div class="preview-heading">
-      <!-- History controls remain disabled until their behavior is implemented. -->
       <div class="actions">
-        {#each ["Undo", "Reset", "Hold to compare"] as action}
-          <button type="button" disabled>{action}</button>
-        {/each}
+        <button type="button" disabled={!canUndo || comparing} onclick={undo}>Undo</button>
+        <button type="button" disabled={comparing} onclick={reset}>Reset</button>
+        <button type="button" class="compare" aria-pressed={comparing}
+          onpointerdown={startCompare} onpointerup={stopCompare}
+          onpointercancel={stopCompare} onlostpointercapture={stopCompare}
+          onkeydown={compareByKey} onkeyup={stopCompare} onblur={stopCompare}>
+          Hold to compare
+        </button>
       </div>
       <nav class="actions study-links" aria-label="Editor navigation">
         <a href={studyHref || galleryHref} data-recipe-gallery-link>View SVG study</a>
@@ -264,19 +357,19 @@
       <div class="editor-study__stage">
         <div class="resize-space" bind:this={stage}>
           <div class="editor-study__painting" bind:this={painting}
-            style:--theta={colour.theta + "deg"}
-            style:--theta-num={colour.theta}
-            style:--line-weight-scale={colour.lineWeightScale}
-            class:inverted
-            style:--black={inverted ? invertedNeutral("black") : null}
-            style:--white={inverted ? invertedNeutral("white") : null}
-            style:--gray={inverted ? invertedNeutral("gray") : null}
-            style:left={selection.frame.x * 100 + "%"}
-            style:top={selection.frame.y * 100 + "%"}
-            style:width={selection.frame.width * 100 + "%"}
-            style:height={selection.frame.height * 100 + "%"}>
+            style:--theta={previewColour.theta + "deg"}
+            style:--theta-num={previewColour.theta}
+            style:--line-weight-scale={previewColour.lineWeightScale}
+            class:inverted={previewInverted}
+            style:--black={previewInverted ? invertedNeutral("black") : null}
+            style:--white={previewInverted ? invertedNeutral("white") : null}
+            style:--gray={previewInverted ? invertedNeutral("gray") : null}
+            style:left={frame.x * 100 + "%"}
+            style:top={frame.y * 100 + "%"}
+            style:width={frame.width * 100 + "%"}
+            style:height={frame.height * 100 + "%"}>
             {@html svg}
-            {#each CORNERS as corner}
+            {#each comparing ? [] : CORNERS as corner}
               <button type="button" class={"resize-handle " + corner}
                 aria-label={"Resize " + cornerLabels[corner] + " corner with arrow keys"}
                 onpointerdown={(event) => startResize(event, corner)}
@@ -290,7 +383,7 @@
         </div>
       </div>
     </section>
-    <aside class="controls" aria-labelledby="controls-title">
+    <aside inert={comparing} class="controls" aria-labelledby="controls-title">
       <h2 id="controls-title">Composition tools</h2>
       <!-- All categories start closed; native disclosure works with keyboard and mouse. -->
       <details>
@@ -328,7 +421,8 @@
               <label class="range-preview">
                 Hue · {colour.theta}°
                 <input aria-label="Hue" type="range" min="0" max="359" step="1" value={colour.theta}
-                  oninput={(event) => changeColour({ theta: Number(event.currentTarget.value) })} />
+                  onpointerdown={startRange} onpointercancel={cancelRange} onchange={finishRange}
+                  oninput={(event) => changeColour({ theta: Number(event.currentTarget.value) }, true)} />
               </label>
               <div class="options chips" role="group" aria-label="Hue presets">
                 {#each HUE_PRESETS as hue}
@@ -339,7 +433,8 @@
               <label class="range-preview">
                 Line weight · {colour.lineWeightScale.toFixed(2)}×
                 <input aria-label="Line weight" type="range" min="0.25" max={maxWeight} step="0.01" value={colour.lineWeightScale}
-                  oninput={(event) => changeColour({ lineWeightScale: Number(event.currentTarget.value) })} />
+                  onpointerdown={startRange} onpointercancel={cancelRange} onchange={finishRange}
+                  oninput={(event) => changeColour({ lineWeightScale: Number(event.currentTarget.value) }, true)} />
               </label>
               <div class="options chips" role="group" aria-label="Line weight presets">
                 {#each WEIGHT_PRESETS as weight}
@@ -360,7 +455,7 @@
       {/each}
     </aside>
     <!-- Handles stay outside the SVG used by exports. -->
-    <section class="output" aria-labelledby="output-title">
+    <section inert={comparing} class="output" aria-labelledby="output-title">
       <h2 id="output-title" class="visually-hidden">Your personal version</h2>
       <button type="button" disabled>Copy link</button>
       <button type="button" onclick={openRecipeQr}>QR code</button>
@@ -508,6 +603,7 @@
   @media print {
     button.resize-handle { display: none; }
   }
+  .compare { touch-action: none; user-select: none; }
   .range-preview { display: grid; width: 100%; }
   .range-preview input { min-height: var(--nx-touch-min); width: 100%; margin: 0; accent-color: var(--nx-color-ink); }
   .print { margin-inline-start: auto; border-color: var(--nx-color-ink); }
