@@ -9,9 +9,16 @@ export const FORMATS = [
   { id: "9-16", label: "9:16", aspect: 9 / 16 },
 ];
 
+// Matrix identifies compact QR recipes by their surface field.
+export function frameKeys(query) {
+  return query.has("s") ? ["f", "x", "y", "a", "b"] : ["fmt", "fx", "fy", "fw", "fh"];
+}
+
 // Unknown links fall back to the work's original proportions.
 export function readFormat(search) {
-  const id = new URLSearchParams(search).get("fmt");
+  const q = new URLSearchParams(search);
+  const [format] = frameKeys(q);
+  const id = q.get(format);
   return FORMATS.some((format) => format.id === id) ? id : "original";
 }
 
@@ -29,11 +36,12 @@ export function formatFrame(work, id, surface = surfaceFromPreset("sticker-50"))
 // the newly maximized frame, not stale geometry from a previous format.
 export function formatSearch(search, state) {
   const q = new URLSearchParams(search);
-  q.set("fmt", state.formatId);
-  q.set("fx", String(state.frame.x));
-  q.set("fy", String(state.frame.y));
-  q.set("fw", String(state.frame.width));
-  q.set("fh", String(state.frame.height));
+  const [format, x, y, width, height] = frameKeys(q);
+  q.set(format, state.formatId);
+  q.set(x, String(state.frame.x));
+  q.set(y, String(state.frame.y));
+  q.set(width, String(state.frame.width));
+  q.set(height, String(state.frame.height));
   return "?" + q.toString();
 }
 

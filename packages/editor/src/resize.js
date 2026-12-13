@@ -1,5 +1,5 @@
 import { clampFrame, printableArea, surfaceFromPreset } from "@mondrian/matrix";
-import { formatFrame, readFormat } from "./formats.js";
+import { formatFrame, frameKeys, readFormat } from "./formats.js";
 
 export const CORNERS = ["nw", "ne", "sw", "se"];
 // Keep a usable frame while leaving room for all four corner targets.
@@ -37,10 +37,11 @@ export function restoreSelection(
   surface = surfaceFromPreset("sticker-50"),
 ) {
   const q = new URLSearchParams(search);
-  if (q.get("fmt") !== "custom")
+  const [format, ...keys] = frameKeys(q);
+  if (q.get(format) !== "custom")
     return formatFrame(work, readFormat(search), surface);
   // Missing values must not silently become zero through Number(null).
-  const values = ["fx", "fy", "fw", "fh"].map((key) => q.get(key));
+  const values = keys.map((key) => q.get(key));
   if (
     values.some(
       (v) => v === null || v.trim() === "" || !Number.isFinite(Number(v)),
