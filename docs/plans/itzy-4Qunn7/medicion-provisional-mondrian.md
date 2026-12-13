@@ -85,6 +85,74 @@ Medición de práctica, todavía no revisada ni incorporada al corpus.
 - Segunda lectura en x = 1451: de y = 1173 a y = 1246.
 - El grosor y la posición coinciden con la primera lectura.
 
+- Extremo izquierdo observado: x = 1015 px, en la unión con la línea vertical.
+- Extremo derecho: x = 1606 px, último píxel de la imagen.
+- Inicio provisional del eje: x = 1045 px, centro estimado de la línea vertical.
+- Incertidumbre: las líneas se solapan en la unión; el inicio no es distinguible.
+
+## Línea horizontal inferior — provisional
+
+- Primera lectura: cerca de x = 513–522, desde y = 1944 hasta y = 1998.
+- Segunda lectura: en x = 947, desde y = 1942 hasta y = 1996.
+- Grosor aproximado: 55 px en ambas lecturas.
+- Centros aproximados: y = 1971 e y = 1969, respectivamente.
+- Incertidumbre: bordes irregulares y una franja clara bajo la línea;
+  pendiente revisar el límite del lienzo.
+
+ - Extremo izquierdo observado: x ≈ 3 px.
+- Extremo derecho observado: x ≈ 1062 px, borde exterior de la unión.
+- Punto de unión entre ejes: x ≈ 1045 px, centro estimado de la vertical.
+- Incertidumbre: bordes difusos y franja clara junto al borde del recorte.
+
+- Revisión de bordes: la franja clara parece del mismo blanco que los
+  planos de la obra. Se mantiene provisionalmente el recorte completo
+  de 1607 × 2000 px, pendiente de verificar la reproducción de origen.
+
+  ## Plano rojo superior izquierdo — provisional
+
+- Límite izquierdo observado: x = 0 px.
+- Límite superior observado: y = 0 px.
+- Límite derecho aproximado: x = 1020 px, junto a la línea vertical.
+- Límite inferior aproximado: y = 571 px, leído en x = 34 px.
+- Incertidumbre: las transiciones entre pintura roja y negra son irregulares;
+  falta confirmar los límites del lienzo y de la reproducción.
+
+ ## Plano azul — provisional
+
+- Límite superior observado: y ≈ 648 px, en x = 1122 px.
+- Límite inferior observado: y ≈ 1173 px, en x = 1154 px.
+- Límite izquierdo observado: x ≈ 1066 px, en y = 1000 px.
+- Límite derecho observado: x = 1606 px, en y = 1018 px.
+- Incertidumbre: las transiciones entre azul y negro son irregulares;
+  pendiente confirmar los límites del lienzo y la reproducción de origen.
+
+## Plano blanco superior derecho — provisional
+
+- Límite superior: y = 0 px, leído en x = 1311 px.
+- Límite inferior observado: y ≈ 575 px, en x = 1308 px.
+- Límite izquierdo observado: x ≈ 1068 px, en y = 498 px.
+- Límite derecho: x = 1606 px, en y = 522 px.
+- Incertidumbre: transiciones irregulares junto a las líneas negras;
+  pendiente confirmar los límites del lienzo y la reproducción de origen.
+
+  ## Plano blanco grande izquierdo — provisional
+
+- Límite superior observado: y ≈ 643 px, en x = 125 px.
+- Límite izquierdo: x = 0 px, en y = 839 px.
+- Límite inferior observado: y ≈ 1944 px, en x = 103 px.
+- Límite derecho observado: x ≈ 1011 px, en y = 1734 px.
+- Incertidumbre: bordes irregulares junto a las líneas negras;
+  pendiente confirmar los límites del lienzo y la reproducción de origen.
+
+ ## Plano blanco inferior derecho — provisional
+
+- Límite izquierdo observado: x ≈ 1062 px, en y = 1720 px.
+- Límite superior observado: y ≈ 1247 px, en x = 1162 px.
+- Límite derecho: x = 1606 px, en y = 1419 px.
+- Límite inferior: y = 1999 px, en x = 1289 px.
+- Incertidumbre: transiciones irregulares junto a las líneas negras;
+  pendiente confirmar los límites del lienzo y la reproducción de origen. 
+
 ## Pendientes
 
 - Confirmar que la obra no está asignada.
