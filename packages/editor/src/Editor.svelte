@@ -18,6 +18,7 @@
     togglePalette, invertedNeutral, withPreviewFills,
   } from "./colour.js";
   import { VARIATIONS, readVariation, variationSearch, variationWork } from "./variations.js";
+  import { draftKey, hasRecipe, encodeDraft, decodeDraft, editorSearch } from "./draft.js";
   import { createHistory } from "./history.js";
   import { onMount } from "svelte";
   import { FORMATS, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
@@ -63,8 +64,21 @@
     return { selection, variationId, colour };
   }
 
+  let storageKey;
+  let draftStatus = $state("");
+  const storageWarning = "Saving unavailable. Copy the URL to keep your edits.";
+
+  function saveDraft() {
+    try {
+      window.localStorage.setItem(storageKey, encodeDraft(work.id, snapshot()));
+      draftStatus = "Draft saved on this device.";
+    } catch {
+      draftStatus = storageWarning;
+    }
+  }
+
   function recordEdit() {
-    edits.commit(snapshot());
+    if (edits.commit(snapshot())) saveDraft();
     canUndo = edits.canUndo;
   }
 
@@ -72,14 +86,16 @@
     editedSelection = next.selection;
     variationId = next.variationId;
     colour = next.colour;
-    const search = formatSearch(window.location.search, selection);
-    replaceSearch(colourSearch(variationSearch(search, variationId), colour));
+    replaceSearch(editorSearch(window.location.search, next));
   }
 
   function undo() {
     if (drag || comparing) return;
     const previous = edits.undo();
-    if (previous) applyEdit(previous);
+    if (previous) {
+      applyEdit(previous);
+      saveDraft();
+    }
     canUndo = edits.canUndo;
   }
 
@@ -225,19 +241,38 @@
   }
 
   onMount(() => {
-    // Browser URL is authoritative for the statically generated Create route.
+    storageKey = draftKey(work.id, window.location.pathname);
+
     function restoreFromUrl() {
+      draftStatus = "";
+      loadSettings(window.location.search);
+    }
+
+    function loadSettings(search) {
       drag = null;
       compareOwner = null;
       rangeStart = null;
-      editedSelection = restoreSelection(work, window.location.search, surface);
-      variationId = readVariation(window.location.search);
-      colour = readColour(variedWork, window.location.search);
+      editedSelection = restoreSelection(work, search, surface);
+      variationId = readVariation(search);
+      colour = readColour(variedWork, search);
       syncStudyLink(window.location.search);
       edits = createHistory(snapshot());
       canUndo = false;
     }
-    restoreFromUrl();
+    // Only the first visit may resume a draft. Back and Forward use their own URL.
+    let saved = null;
+    if (!hasRecipe(window.location.search)) {
+      try {
+        saved = decodeDraft(window.localStorage.getItem(storageKey), work.id);
+      } catch {
+        draftStatus = storageWarning;
+      }
+    }
+    loadSettings(saved ?? window.location.search);
+    if (saved) {
+      replaceSearch(editorSearch(window.location.search, snapshot()));
+      draftStatus = "Draft restored from this device.";
+    }
     window.addEventListener("popstate", restoreFromUrl);
     return () => window.removeEventListener("popstate", restoreFromUrl);
   });
@@ -330,7 +365,10 @@
     <div class="editor-title-block">
       <h1 id="editor-title">Create your composition</h1>
       <p>{work.title} · {work.year}</p>
-      <p class="notice">Drag a corner to resize · SVG, HTML, CSV and PNG download.</p>
+      <div class="draft-notice notice">
+        <p aria-hidden={!!draftStatus}>Drag a corner to resize · SVG, HTML, CSV and PNG download.</p>
+        <p role="status">{draftStatus}</p>
+      </div>
     </div>
     <div class="preview-heading">
       <div class="actions">
@@ -498,6 +536,10 @@
   }
   h2 { font: 600 var(--nx-text-md)/var(--nx-leading-tight) var(--nx-font-subhead); }
   label, summary { font: 600 var(--nx-text-sm)/var(--nx-leading-normal) var(--nx-font-subhead); }
+  /* Reserve the hint's space when a shorter save message replaces it. */
+  .draft-notice { display: grid; }
+  .draft-notice p { grid-area: 1 / 1; }
+  .draft-notice [aria-hidden="true"] { visibility: hidden; }
   .notice { font: var(--nx-text-xs)/var(--nx-leading-normal) var(--nx-font-caption); color: var(--nx-color-muted); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* Mobile first: keep the artwork above the tools. */
