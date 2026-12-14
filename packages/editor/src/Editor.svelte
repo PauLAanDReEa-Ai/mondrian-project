@@ -11,6 +11,7 @@
     printableArea,
     surfaceFromPreset,
   } from "@mondrian/matrix";
+  import { VARIATIONS, readVariation, variationSearch, variationWork } from "./variations.js";
   import { onMount } from "svelte";
   import { FORMATS, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
   import { CORNERS, resizeCorner, customSelection, restoreSelection } from "./resize.js";
@@ -27,19 +28,28 @@
   let stage;
   let drag = null;
   const cornerLabels = { nw: "Top left", ne: "Top right", sw: "Bottom left", se: "Bottom right" };
-  let plan = $derived(deriveRenderPlan(work));
+  let variationId = $state("original");
+  // Matrix uses structuredClone, which cannot clone Svelte proxies.
+  let source = $derived($state.snapshot(work));
+  let plan = $derived(deriveRenderPlan(variationWork(source, variationId)));
   let svg = $derived(liquidFillSvg(renderSvg(plan)));
   // Download the same liquid-fill SVG the stage shows, with export styles inlined.
   let exportSvg = $derived(
     liquidFillSvg(
       buildExportSvg(plan, {
         sourceCredit: `${work.title} (${work.year})`,
-        variationId: "original",
+        variationId,
         recipe: "",
         appVersion: "0.0.0",
       }),
     ),
   );
+
+  function chooseVariation(id) {
+    if (drag) return;
+    variationId = id;
+    replaceSearch(variationSearch(window.location.search, id));
+  }
 
   function syncStudyLink(search) {
     const link = new URL(galleryHref, window.location.href);
@@ -47,17 +57,22 @@
     studyHref = link.href;
   }
 
-  function writeSelection(next) {
+  function replaceSearch(search) {
     const url = new URL(window.location.href);
-    url.search = formatSearch(url.search, next);
+    url.search = search;
+    // Keep the shareable URL current without adding a Back-button step per click.
     window.history.replaceState(window.history.state, "", url);
     syncStudyLink(url.search);
+  }
+
+  function writeSelection() {
+    replaceSearch(formatSearch(window.location.search, selection));
   }
 
   function chooseFormat(id) {
     if (drag) return;
     editedSelection = formatFrame(work, id, surface);
-    writeSelection(selection);
+    writeSelection();
   }
 
   function startResize(event, corner) {
@@ -97,7 +112,7 @@
     // Clear first: releasing capture also fires lostpointercapture.
     drag = null;
     if (cancel) editedSelection = initial;
-    else if (selection.formatId === "custom") writeSelection(selection);
+    else if (selection.formatId === "custom") writeSelection();
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -113,26 +128,26 @@
       resizeCorner(selection.frame, corner, direction[0] * step, direction[1] * step, area),
       surface,
     );
-    writeSelection(selection);
+    writeSelection();
   }
 
   onMount(() => {
     // Browser URL is authoritative for the statically generated Create route.
-    function restoreFormat() {
+    function restoreFromUrl() {
       drag = null;
       editedSelection = restoreSelection(work, window.location.search, surface);
+      variationId = readVariation(window.location.search);
       syncStudyLink(window.location.search);
     }
-    restoreFormat();
-    window.addEventListener("popstate", restoreFormat);
-    return () => window.removeEventListener("popstate", restoreFormat);
+    restoreFromUrl();
+    window.addEventListener("popstate", restoreFromUrl);
+    return () => window.removeEventListener("popstate", restoreFromUrl);
   });
 
-  // Format has its own controls below; the other groups are still placeholders.
   const groups = [
     { title: "Surface", options: ["Sticker 50 × 50 mm", "Sticker 70 × 70 mm", "Sticker 100 × 70 mm", "A6", "A5", "A4", "Landscape", "Digital square", "Digital 4:5", "Digital 16:9", "Digital 9:16", "Custom surface"] },
     { title: "Format" },
-    { title: "Variations", options: ["Original", "Mirror horizontal", "Mirror vertical", "Rotate 180°", "Invert contrast"] },
+    { title: "Variations" },
     { title: "Colour and lines", options: ["Hue", "Invert palette", "Line weight"] },
     { title: "Plane clip lab", options: ["Rectangle", "Circle", "Triangle"] },
   ];
@@ -190,11 +205,12 @@
       surface,
       compositionState: {
         ...base,
+        variationId,
         formatId: selection.formatId,
         frame: selection.frame,
       },
     };
-    window.open(buildRecipeUrl({ recipe }), "_blank", "noopener,noreferrer");
+    window.open(buildRecipeUrl({ recipe, pathname: window.location.pathname }), "_blank", "noopener,noreferrer");
   }
 </script>
 
@@ -268,6 +284,17 @@
                 <button type="button" aria-pressed={formatId === "custom"} disabled>Custom</button>
               </div>
               <p class="notice" aria-live="polite">Selected: {formatId === "custom" ? "Custom" : FORMATS.find((format) => format.id === formatId)?.label}</p>
+            {:else if group.title === "Variations"}
+              <div class="options chips" role="group" aria-label="Composition variation">
+                {#each VARIATIONS as variation}
+                  <button
+                    type="button"
+                    aria-pressed={variationId === variation.id}
+                    onclick={() => chooseVariation(variation.id)}
+                  >{variation.label}</button>
+                {/each}
+                <button type="button" disabled>Invert contrast</button>
+              </div>
             {:else if group.title === "Surface"}
               <div class="options">
                 {#each group.options as option}
@@ -275,7 +302,7 @@
                 {/each}
               </div>
             {:else}
-              <div class="options" class:chips={group.title === "Variations"}>
+              <div class="options">
                 {#each group.options as option}
                   {#if option === "Hue" || option === "Line weight"}
                     <label class="range-preview">{option}<input type="range" disabled /></label>
