@@ -7,10 +7,16 @@
     defaultState,
     deriveRenderPlan,
     downloadFile,
+    maxLineWeightScale,
+    serializeRecipe,
     renderSvg,
     printableArea,
     surfaceFromPreset,
   } from "@mondrian/matrix";
+  import {
+    HUE_PRESETS, WEIGHT_PRESETS, colourState, readColour, colourSearch,
+    togglePalette, invertedNeutral, withPreviewFills,
+  } from "./colour.js";
   import { VARIATIONS, readVariation, variationSearch, variationWork } from "./variations.js";
   import { onMount } from "svelte";
   import { FORMATS, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
@@ -31,19 +37,23 @@
   let variationId = $state("original");
   // Matrix uses structuredClone, which cannot clone Svelte proxies.
   let source = $derived($state.snapshot(work));
-  let plan = $derived(deriveRenderPlan(variationWork(source, variationId)));
+  let variedWork = $derived(variationWork(source, variationId));
+  let colour = $state({ theta: 0, paletteMode: "direct", lineWeightScale: 1 });
+  let inverted = $derived(colour.paletteMode === "inverted");
+  let maxWeight = $derived(maxLineWeightScale(variedWork));
+  let plan = $derived(deriveRenderPlan(variedWork, colour.lineWeightScale));
   let svg = $derived(liquidFillSvg(renderSvg(plan)));
-  // Download the same liquid-fill SVG the stage shows, with export styles inlined.
-  let exportSvg = $derived(
-    liquidFillSvg(
-      buildExportSvg(plan, {
-        sourceCredit: `${work.title} (${work.year})`,
-        variationId,
-        recipe: "",
-        appVersion: "0.0.0",
-      }),
-    ),
-  );
+  let painting;
+
+  function changeColour(patch) {
+    if (drag) return;
+    colour = colourState(variedWork, { ...colour, ...patch });
+    replaceSearch(colourSearch(window.location.search, colour));
+  }
+
+  function toggleInversion() {
+    changeColour({ paletteMode: togglePalette(colour.paletteMode) });
+  }
 
   function chooseVariation(id) {
     if (drag) return;
@@ -137,6 +147,7 @@
       drag = null;
       editedSelection = restoreSelection(work, window.location.search, surface);
       variationId = readVariation(window.location.search);
+      colour = readColour(variedWork, window.location.search);
       syncStudyLink(window.location.search);
     }
     restoreFromUrl();
@@ -148,17 +159,26 @@
     { title: "Surface", options: ["Sticker 50 × 50 mm", "Sticker 70 × 70 mm", "Sticker 100 × 70 mm", "A6", "A5", "A4", "Landscape", "Digital square", "Digital 4:5", "Digital 16:9", "Digital 9:16", "Custom surface"] },
     { title: "Format" },
     { title: "Variations" },
-    { title: "Colour and lines", options: ["Hue", "Invert palette", "Line weight"] },
+    { title: "Colour and lines" },
     { title: "Plane clip lab", options: ["Rectangle", "Circle", "Triangle"] },
   ];
 
+  function exportSvg() {
+    const markup = buildExportSvg(plan, {
+      sourceCredit: `${work.title} (${work.year})`,
+      variationId,
+      recipe: serializeRecipe(currentRecipe()),
+    });
+    return withPreviewFills(liquidFillSvg(markup), painting);
+  }
+
   function downloadSvg() {
-    downloadFile(exportSvg, `${work.id}-study.svg`, "image/svg+xml;charset=utf-8");
+    downloadFile(exportSvg(), `${work.id}-study.svg`, "image/svg+xml;charset=utf-8");
   }
 
   function downloadHtml() {
     const html = buildHtmlDocument({
-      svgMarkup: exportSvg,
+      svgMarkup: exportSvg(),
       title: work.title,
       credit: `${work.title} (${work.year})`,
       recipeUrl: window.location.href,
@@ -174,7 +194,7 @@
   function downloadPng() {
     const width = 1200;
     const height = Math.max(1, Math.round(width / selection.aspect));
-    const svgBlob = new Blob([exportSvg], { type: "image/svg+xml" });
+    const svgBlob = new Blob([exportSvg()], { type: "image/svg+xml" });
     const svgUrl = URL.createObjectURL(svgBlob);
     const image = new Image();
     image.onload = () => {
@@ -198,19 +218,21 @@
     image.src = svgUrl;
   }
 
-  // Share the current frame through the compact recipe URL.
-  function openRecipeQr() {
-    const base = defaultState(work, surface);
-    const recipe = {
+  function currentRecipe() {
+    return {
       surface,
       compositionState: {
-        ...base,
+        ...defaultState(work, surface),
+        ...colour,
         variationId,
         formatId: selection.formatId,
         frame: selection.frame,
       },
     };
-    window.open(buildRecipeUrl({ recipe, pathname: window.location.pathname }), "_blank", "noopener,noreferrer");
+  }
+
+  function openRecipeQr() {
+    window.open(buildRecipeUrl({ recipe: currentRecipe(), pathname: window.location.pathname }), "_blank", "noopener,noreferrer");
   }
 </script>
 
@@ -241,7 +263,14 @@
       <!-- A fixed coordinate space keeps the opposite corner still during resize. -->
       <div class="editor-study__stage">
         <div class="resize-space" bind:this={stage}>
-          <div class="editor-study__painting"
+          <div class="editor-study__painting" bind:this={painting}
+            style:--theta={colour.theta + "deg"}
+            style:--theta-num={colour.theta}
+            style:--line-weight-scale={colour.lineWeightScale}
+            class:inverted
+            style:--black={inverted ? invertedNeutral("black") : null}
+            style:--white={inverted ? invertedNeutral("white") : null}
+            style:--gray={inverted ? invertedNeutral("gray") : null}
             style:left={selection.frame.x * 100 + "%"}
             style:top={selection.frame.y * 100 + "%"}
             style:width={selection.frame.width * 100 + "%"}
@@ -293,22 +322,36 @@
                     onclick={() => chooseVariation(variation.id)}
                   >{variation.label}</button>
                 {/each}
-                <button type="button" disabled>Invert contrast</button>
               </div>
-            {:else if group.title === "Surface"}
-              <div class="options">
-                {#each group.options as option}
-                  <button type="button" disabled>{option}</button>
+              <button type="button" aria-pressed={inverted} onclick={toggleInversion}>Invert contrast</button>
+            {:else if group.title === "Colour and lines"}
+              <label class="range-preview">
+                Hue · {colour.theta}°
+                <input aria-label="Hue" type="range" min="0" max="359" step="1" value={colour.theta}
+                  oninput={(event) => changeColour({ theta: Number(event.currentTarget.value) })} />
+              </label>
+              <div class="options chips" role="group" aria-label="Hue presets">
+                {#each HUE_PRESETS as hue}
+                  <button type="button" aria-pressed={colour.theta === hue} onclick={() => changeColour({ theta: hue })}>{hue}°</button>
                 {/each}
               </div>
+              <button type="button" aria-pressed={inverted} onclick={toggleInversion}>Invert palette</button>
+              <label class="range-preview">
+                Line weight · {colour.lineWeightScale.toFixed(2)}×
+                <input aria-label="Line weight" type="range" min="0.25" max={maxWeight} step="0.01" value={colour.lineWeightScale}
+                  oninput={(event) => changeColour({ lineWeightScale: Number(event.currentTarget.value) })} />
+              </label>
+              <div class="options chips" role="group" aria-label="Line weight presets">
+                {#each WEIGHT_PRESETS as weight}
+                  <button type="button" disabled={weight > maxWeight} aria-pressed={Math.abs(colour.lineWeightScale - weight) < 1e-9} onclick={() => changeColour({ lineWeightScale: weight })}>{weight}×</button>
+                {/each}
+                <button type="button" aria-pressed={Math.abs(colour.lineWeightScale - maxWeight) < 1e-9} onclick={() => changeColour({ lineWeightScale: maxWeight })}>Max</button>
+              </div>
+              <p class="notice">Maximum safe line weight: {maxWeight.toFixed(2)}×</p>
             {:else}
               <div class="options">
                 {#each group.options as option}
-                  {#if option === "Hue" || option === "Line weight"}
-                    <label class="range-preview">{option}<input type="range" disabled /></label>
-                  {:else}
-                    <button type="button" disabled>{option}</button>
-                  {/if}
+                  <button type="button" disabled>{option}</button>
                 {/each}
               </div>
             {/if}
@@ -398,6 +441,15 @@
     background: var(--white, var(--nx-color-paper));
   }
   .editor-study__painting :global(svg) { display: block; width: 100%; height: 100%; }
+  .inverted :global(.plane[data-role="red"]) {
+    fill: hsl(calc(var(--swatch-red-h) + var(--theta-num) + 180) var(--swatch-red-s) calc(100% - var(--swatch-red-l)));
+  }
+  .inverted :global(.plane[data-role="yellow"]) {
+    fill: hsl(calc(var(--swatch-yellow-h) + var(--theta-num) + 180) var(--swatch-yellow-s) calc(100% - var(--swatch-yellow-l)));
+  }
+  .inverted :global(.plane[data-role="blue"]) {
+    fill: hsl(calc(var(--swatch-blue-h) + var(--theta-num) + 180) var(--swatch-blue-s) calc(100% - var(--swatch-blue-l)));
+  }
   .resize-handle {
     position: absolute; z-index: 1;
     width: var(--nx-touch-min); height: var(--nx-touch-min);
