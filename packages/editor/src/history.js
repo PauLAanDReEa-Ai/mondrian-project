@@ -1,4 +1,4 @@
-// Snapshots contain only frame, variation and colour settings. Serializing
+// Snapshots contain only frame, variation, colour and local clip settings. Serializing
 // them keeps later edits isolated from the undo stack.
 export function createHistory(initial) {
   const past = [];

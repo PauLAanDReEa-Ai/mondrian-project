@@ -36,8 +36,22 @@ describe("local editor drafts", () => {
       pal: "inverted",
       lw: "0.5",
     });
-    expect(decodeDraft(raw, "a")).toBe(editorSearch("", state).slice(1));
+    expect(decodeDraft(raw, "a")).toEqual({
+      search: editorSearch("", state).slice(1),
+      clipShape: "rect",
+    });
     expect(decodeDraft(raw, "b")).toBeNull();
+  });
+  it("stores the local clip separately without widening the recipe", () => {
+    const raw = encodeDraft("a", { ...state, clipShape: "circle" });
+    expect(JSON.parse(raw).clipShape).toBe("circle");
+    expect(JSON.parse(raw).recipe).not.toHaveProperty("clipShape");
+    expect(decodeDraft(raw, "a")).toEqual({
+      search: editorSearch("", state).slice(1),
+      clipShape: "circle",
+    });
+    const corrupt = { ...JSON.parse(raw), clipShape: "<svg/>" };
+    expect(decodeDraft(JSON.stringify(corrupt), "a")?.clipShape).toBe("rect");
   });
   it("recognises partial, invalid and compact links", () => {
     for (const search of [

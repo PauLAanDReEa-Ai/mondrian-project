@@ -20,6 +20,7 @@
   import { VARIATIONS, readVariation, variationSearch, variationWork } from "./variations.js";
   import { draftKey, hasRecipe, encodeDraft, decodeDraft, editorSearch } from "./draft.js";
   import { createHistory } from "./history.js";
+  import { CLIP_SHAPES, normalizeClipShape, clipPlan } from "./clip.js";
   import { onMount } from "svelte";
   import { FORMATS, formatFrame, formatSearch, liquidFillSvg } from "./formats.js";
   import { CORNERS, resizeCorner, customSelection, restoreSelection } from "./resize.js";
@@ -34,6 +35,7 @@
     selection: formatFrame(work, "original", surface),
     variationId: "original",
     colour: colourState(work),
+    clipShape: "rect",
   });
   let selection = $derived(editedSelection ?? original.selection);
   let formatId = $derived(selection.formatId);
@@ -48,7 +50,8 @@
   let colour = $state({ theta: 0, paletteMode: "direct", lineWeightScale: 1 });
   let inverted = $derived(colour.paletteMode === "inverted");
   let maxWeight = $derived(maxLineWeightScale(variedWork));
-  let plan = $derived(deriveRenderPlan(variedWork, colour.lineWeightScale));
+  let clipShape = $state("rect");
+  let plan = $derived(clipPlan(deriveRenderPlan(variedWork, colour.lineWeightScale), clipShape));
   let edits;
   let canUndo = $state(false);
   let compareOwner = $state(null);
@@ -61,14 +64,29 @@
   let painting;
 
   function snapshot() {
-    return { selection, variationId, colour };
+    return { selection, variationId, colour, clipShape };
   }
 
   let storageKey;
   let draftStatus = $state("");
-  const storageWarning = "Saving unavailable. Copy the URL to keep your edits.";
+  const storageWarning = "Saving unavailable. Download SVG to keep your study.";
+
+  // Tied to this history entry, not the shareable recipe or other visits.
+  function rememberClip() {
+    window.history.replaceState({
+      ...window.history.state,
+      neoplastixClip: { workId: work.id, search: window.location.search, clipShape },
+    }, "", window.location.href);
+  }
+
+  function entryClip() {
+    const entry = window.history.state?.neoplastixClip;
+    return entry?.workId === work.id && entry.search === window.location.search
+      ? normalizeClipShape(entry.clipShape) : "rect";
+  }
 
   function saveDraft() {
+    rememberClip();
     try {
       window.localStorage.setItem(storageKey, encodeDraft(work.id, snapshot()));
       draftStatus = "Draft saved on this device.";
@@ -86,6 +104,7 @@
     editedSelection = next.selection;
     variationId = next.variationId;
     colour = next.colour;
+    clipShape = next.clipShape;
     replaceSearch(editorSearch(window.location.search, next));
   }
 
@@ -146,6 +165,12 @@
     colour = colourState(variedWork, { ...colour, ...patch });
     replaceSearch(colourSearch(window.location.search, colour));
     if (!continuous) recordEdit();
+  }
+
+  function chooseClip(shape) {
+    if (drag || comparing) return;
+    clipShape = normalizeClipShape(shape);
+    recordEdit();
   }
 
   function toggleInversion() {
@@ -245,16 +270,17 @@
 
     function restoreFromUrl() {
       draftStatus = "";
-      loadSettings(window.location.search);
+      loadSettings(window.location.search, entryClip());
     }
 
-    function loadSettings(search) {
+    function loadSettings(search, shape) {
       drag = null;
       compareOwner = null;
       rangeStart = null;
       editedSelection = restoreSelection(work, search, surface);
       variationId = readVariation(search);
       colour = readColour(variedWork, search);
+      clipShape = normalizeClipShape(shape);
       syncStudyLink(window.location.search);
       edits = createHistory(snapshot());
       canUndo = false;
@@ -268,9 +294,10 @@
         draftStatus = storageWarning;
       }
     }
-    loadSettings(saved ?? window.location.search);
+    loadSettings(saved?.search ?? window.location.search, saved?.clipShape ?? entryClip());
     if (saved) {
       replaceSearch(editorSearch(window.location.search, snapshot()));
+      rememberClip();
       draftStatus = "Draft restored from this device.";
     }
     window.addEventListener("popstate", restoreFromUrl);
@@ -282,7 +309,7 @@
     { title: "Format" },
     { title: "Variations" },
     { title: "Colour and lines" },
-    { title: "Plane clip lab", options: ["Rectangle", "Circle", "Triangle"] },
+    { title: "Plane clip lab" },
   ];
 
   function exportSvg() {
@@ -291,7 +318,7 @@
       variationId,
       recipe: serializeRecipe(currentRecipe()),
     });
-    return withPreviewFills(liquidFillSvg(markup), painting);
+    return withPreviewFills(liquidFillSvg(markup), painting, clipShape);
   }
 
   function downloadSvg() {
@@ -399,6 +426,7 @@
             style:--theta-num={previewColour.theta}
             style:--line-weight-scale={previewColour.lineWeightScale}
             class:inverted={previewInverted}
+            class:clip-active={!comparing && clipShape !== "rect"}
             style:--black={previewInverted ? invertedNeutral("black") : null}
             style:--white={previewInverted ? invertedNeutral("white") : null}
             style:--gray={previewInverted ? invertedNeutral("gray") : null}
@@ -481,6 +509,24 @@
                 <button type="button" aria-pressed={Math.abs(colour.lineWeightScale - maxWeight) < 1e-9} onclick={() => changeColour({ lineWeightScale: maxWeight })}>Max</button>
               </div>
               <p class="notice">Maximum safe line weight: {maxWeight.toFixed(2)}×</p>
+            {:else if group.title === "Plane clip lab"}
+              <div class="options chips clip-chips" role="group" aria-label="Plane clip shape">
+                {#each CLIP_SHAPES as shape}
+                  <button type="button" aria-pressed={clipShape === shape.id} onclick={() => chooseClip(shape.id)}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                      {#if shape.id === "rect"}
+                        <rect x="3" y="5" width="18" height="14" />
+                      {:else if shape.id === "circle"}
+                        <circle cx="12" cy="12" r="9" />
+                      {:else}
+                        <polygon points="12,3 22,21 2,21" />
+                      {/if}
+                    </svg>
+                    {shape.label}
+                  </button>
+                {/each}
+              </div>
+              <p class="notice">All coloured planes. Saved on this device; shared links omit clips. Download SVG, HTML or PNG to keep the silhouette.</p>
             {:else}
               <div class="options">
                 {#each group.options as option}
@@ -577,6 +623,7 @@
     outline: var(--nx-stroke-armature) solid var(--nx-color-muted);
     background: var(--white, var(--nx-color-paper));
   }
+  .editor-study__painting.clip-active { background: var(--nx-color-paper); }
   .editor-study__painting :global(svg) { display: block; width: 100%; height: 100%; }
   .inverted :global(.plane[data-role="red"]) {
     fill: hsl(calc(var(--swatch-red-h) + var(--theta-num) + 180) var(--swatch-red-s) calc(100% - var(--swatch-red-l)));
@@ -605,6 +652,8 @@
   .group-content select { width: 100%; min-width: 0; }
   .actions, .options { display: flex; flex-wrap: wrap; gap: var(--nx-space-1); }
   .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clip-chips button { display: flex; align-items: center; justify-content: center; gap: var(--nx-space-1); }
+  .clip-chips svg { flex: 0 0 auto; }
   button, select, .study-links a {
     box-sizing: border-box;
     min-height: var(--nx-touch-min); min-width: var(--nx-touch-min); max-width: 100%;

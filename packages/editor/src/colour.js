@@ -74,7 +74,7 @@ export function invertedNeutral(role) {
 
 // Standalone files cannot inherit the editor's CSS variables. Resolve each
 // role once on download so SVG, HTML and PNG share the displayed palette.
-export function withPreviewFills(markup, preview) {
+export function withPreviewFills(markup, preview, clipShape = "rect") {
   const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
   const fills = new Map();
   for (const rect of preview.querySelectorAll("rect[data-role]")) {
@@ -83,6 +83,19 @@ export function withPreviewFills(markup, preview) {
   }
   for (const rect of doc.querySelectorAll("rect[data-role]")) {
     rect.style.fill = fills.get(rect.dataset.role);
+  }
+  if (clipShape !== "rect") {
+    // Match the visible paper behind the clipped planes in standalone exports.
+    const paper = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
+    for (const [key, value] of Object.entries({
+      x: "0", y: "0", width: "1", height: "1",
+      fill: getComputedStyle(preview).backgroundColor, "data-clip-paper": "",
+    })) paper.setAttribute(key, value);
+    const firstPlane = doc.querySelector("rect[data-role]");
+    doc.documentElement.insertBefore(paper, firstPlane);
+    const note = doc.createElementNS("http://www.w3.org/2000/svg", "plane-clip-lab");
+    note.textContent = clipShape;
+    doc.querySelector("metadata")?.append(note);
   }
   return new XMLSerializer().serializeToString(doc.documentElement);
 }
