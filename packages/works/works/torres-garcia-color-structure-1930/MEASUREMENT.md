@@ -29,7 +29,6 @@
 ## Geometry record
 
 The points, rectangles and lines are stored in work.yml in normalized 0–1 coordinates.
-
 ## Manual source checks — completed
 
 Paula compared the following primitives with the saved MoMA reproduction:
