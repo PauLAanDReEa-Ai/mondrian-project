@@ -1,0 +1,64 @@
+id: composition-no-ii-red-blue-1929
+title: composition No. II, with Red and Blue.
+year: 1929
+
+source:
+  collection: Museum of Modern Art, New York
+  inventory: "486.1941"
+  catalogueNote: "https://www.moma.org/collection/works/79816"
+
+canvas:
+  width: 321
+  height: 403
+  unit: mm
+
+geometry:
+  coordinateSpace: normalized-0-1
+
+  points:
+    x:
+      - { id: x-izquierda, position: 0.0 }
+      - { id: x-inicio-inferior, position: 0.001867 }
+      - { id: x-vertical, position: 0.649657 }
+      - { id: x-derecha, position: 1.0 }
+    y:
+      - { id: y-arriba, position: 0.0 }
+      - { id: y-superior, position: 0.30375 }
+      - { id: y-bajo-azul, position: 0.605 }
+      - { id: y-inferior, position: 0.98475 }
+      - { id: y-fin-vertical, position: 0.9985 }
+      - { id: y-abajo, position: 1.0 }
+
+  rectangles:
+    - { id: rojo, x: [x-izquierda, x-vertical], y: [y-arriba, y-superior], role: red }
+    - { id: blanco-izquierdo, x: [x-izquierda, x-vertical], y: [y-superior, y-abajo], role: white }
+    - { id: blanco-superior, x: [x-vertical, x-derecha], y: [y-arriba, y-superior], role: white }
+    - { id: azul, x: [x-vertical, x-derecha], y: [y-superior, y-bajo-azul], role: blue }
+    - { id: blanco-inferior, x: [x-vertical, x-derecha], y: [y-bajo-azul, y-abajo], role: white }
+
+  lines:
+    - { id: vertical, orientation: v, center: x-vertical, extent: [y-arriba, y-fin-vertical], thickness: 0.0311 }
+    - { id: horizontal-superior, orientation: h, center: y-superior, extent: [x-izquierda, x-derecha], thickness: 0.036 }
+    - { id: horizontal-azul, orientation: h, center: y-bajo-azul, extent: [x-vertical, x-derecha], thickness: 0.037 }
+    - { id: horizontal-inferior, orientation: h, center: y-inferior, extent: [x-inicio-inferior, x-vertical], thickness: 0.0275 }
+
+provenance:
+  method: hand
+  measured_by: itzy-4Qunn7
+
+  # Último día del periodo de medición: 10–13 de diciembre de 2026.
+  date: "2026-12-13"
+
+  reproduction:
+    
+    source: "https://www.moma.org/media/W1siZiIsIjI5MjUwNiJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDIwMDB4MjAwMFx1MDAzZSJdXQ.jpg?sha=202393cbe411d77b"
+    px_w: 1607
+    px_h: 2000
+    crop:
+      x0: 0
+      y0: 0
+      x1: 1607
+      y1: 2000
+
+  review:
+    status: proposal
