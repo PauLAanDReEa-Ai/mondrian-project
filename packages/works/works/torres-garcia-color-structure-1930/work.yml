@@ -37,8 +37,8 @@ provenance:
     source: "https://www.moma.org/collection/works/91518"
     note: "Complete artwork frame from the saved MoMA reproduction; pixel size and crop remain to be confirmed."
 review:
-    status: accepted
-    reviewed_by: Paula
+  status: accepted
+  reviewed_by: Paula
   date: "2026-12-17"
 rights:
   eu: "Research reproduction; verify current rights status"
