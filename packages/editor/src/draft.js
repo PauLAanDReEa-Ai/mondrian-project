@@ -1,6 +1,7 @@
 import { formatSearch } from "./formats.js";
 import { variationSearch } from "./variations.js";
 import { colourSearch } from "./colour.js";
+import { normalizeClipShape } from "./clip.js";
 
 // Matrix marks compact QR recipes with "s". A partial recipe also takes
 // precedence over the draft, even when a value is empty or invalid.
@@ -42,7 +43,14 @@ export function encodeDraft(workId, state) {
   const recipe = Object.fromEntries(
     new URLSearchParams(editorSearch("", state)),
   );
-  return JSON.stringify({ version: 1, workId, recipe });
+  const clipShape = normalizeClipShape(state.clipShape);
+  // The silhouette is local, not a new recipe query field.
+  return JSON.stringify({
+    version: 1,
+    workId,
+    recipe,
+    ...(clipShape !== "rect" && { clipShape }),
+  });
 }
 
 export function decodeDraft(raw, workId) {
@@ -68,5 +76,8 @@ export function decodeDraft(raw, workId) {
     )
   )
     return null;
-  return new URLSearchParams(entries).toString();
+  return {
+    search: new URLSearchParams(entries).toString(),
+    clipShape: normalizeClipShape(data.clipShape),
+  };
 }

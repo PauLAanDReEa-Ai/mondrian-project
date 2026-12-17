@@ -1,0 +1,86 @@
+---
+import ShellLayout from "../../layouts/ShellLayout.astro";
+import ScaffoldBanner from "../../components/ScaffoldBanner.astro";
+import NeoplasticField from "../../components/neoplastic/NeoplasticField.astro";
+import "../../styles/declaration.css";
+---
+
+<ShellLayout
+  title="Declaración — Neoplastix"
+  current="declaration"
+  lang="es"
+>
+  <ScaffoldBanner seat={5} handle="itzy-4Qunn7" title="M9 scaffold" />
+
+  <article class="prose declaration-layout">
+    <div class="declaration-art">
+      <NeoplasticField mode="static" />
+    </div>
+
+    <section class="declaration-intro">
+      <h1>Declaración</h1>
+      <p class="lede">
+        Borrador de declaración para revisión: información sobre
+        Neoplastix, investigación, asistencia de IA y datos.
+      </p>
+    </section>
+
+    <section class="declaration-about">
+      <h2>Sobre Neoplastix</h2>
+      <p>
+        Neoplastix es un proyecto creado por estudiantes dentro del
+        Proyecto Mondrian en UDIT / ECSIT. Explora cómo pueden estudiarse
+        y representarse composiciones neoplásticas mediante tecnologías web.
+      </p>
+    </section>
+
+    <section class="declaration-ai">
+      <h2>Autoría con asistencia de IA</h2>
+      <p>
+        El alumnado es responsable de explicar y revisar su trabajo.
+        Las pull requests realizadas con asistencia incluyen un registro
+        de revisión de IA para documentar las sugerencias relevantes,
+        las decisiones y la verificación humana. Los asistentes de IA
+        no aprueban ni integran pull requests.
+      </p>
+    </section>
+
+    <section class="declaration-research">
+      <h2>Investigación y docencia</h2>
+      <p>
+        El proyecto también puede contribuir a la investigación sobre
+        enseñanza y aprendizaje. El alcance de la investigación, la
+        información para participantes y las condiciones de uso de las
+        trazas están pendientes de confirmación antes de que esta
+        declaración sea definitiva.
+      </p>
+    </section>
+
+    <section class="declaration-public">
+      <h2>Información pública y privada</h2>
+      <p>
+        El repositorio del proyecto es público. El código, los planes,
+        las declaraciones y las obras medidas aceptadas pueden ser
+        visibles en él. Las aceptaciones firmadas, las calificaciones
+        y las correspondencias entre identidades y seudónimos de
+        investigación no deben publicarse en el repositorio.
+      </p>
+    </section>
+
+    <section class="declaration-data">
+      <h2>Datos de visitantes y del kiosco</h2>
+      <p>
+        La información recopilada por el sitio desplegado y el kiosco,
+        incluidos los posibles recuentos agregados, está pendiente de
+        verificación antes de publicar la declaración definitiva.
+      </p>
+    </section>
+
+    <section class="declaration-contact">
+      <h2>Contacto</h2>
+      <p>
+        Contacto del proyecto o institucional: pendiente de confirmación.
+      </p>
+    </section>
+  </article>
+</ShellLayout>
