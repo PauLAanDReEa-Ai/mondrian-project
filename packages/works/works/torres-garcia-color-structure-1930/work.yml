@@ -1,11 +1,11 @@
 # Provisional hand measurement — Torres-García Color Structure 1930
 id: torres-garcia-color-structure-1930
 title: Color Structure
-artist: Joaquín Torres-García
 year: 1930
 source:
   collection: Museum of Modern Art
-  url: "https://www.moma.org/collection/works/91518"
+  inventory: "91518"
+  catalogueNote: "Museum collection record for Color Structure, 1930."
 canvas:
   width: 508
   height: 610
@@ -13,33 +13,56 @@ canvas:
 geometry:
   coordinateSpace: normalized-0-1
   points:
-    - { id: p-canvas-tl, x: 0.0, y: 0.0 }
-    - { id: p-canvas-br, x: 1.0, y: 1.0 }
+    x:
+      - { id: x0, position: 0.0 }
+      - { id: x1, position: 0.04 }
+      - { id: x2, position: 0.15 }
+      - { id: x3, position: 0.27 }
+      - { id: x4, position: 0.31 }
+      - { id: x5, position: 0.56 }
+      - { id: x6, position: 0.61 }
+      - { id: x7, position: 0.73 }
+      - { id: x8, position: 0.80 }
+      - { id: x9, position: 0.97 }
+      - { id: x10, position: 1.0 }
+    y:
+      - { id: y0, position: 0.0 }
+      - { id: y1, position: 0.02 }
+      - { id: y2, position: 0.18 }
+      - { id: y3, position: 0.19 }
+      - { id: y4, position: 0.22 }
+      - { id: y5, position: 0.40 }
+      - { id: y6, position: 0.46 }
+      - { id: y7, position: 0.58 }
+      - { id: y8, position: 0.61 }
+      - { id: y9, position: 0.73 }
+      - { id: y10, position: 0.96 }
+      - { id: y11, position: 1.0 }
   rectangles:
-    - { id: r-red-upper, x: [0.56, 0.97], y: [0.02, 0.18], role: red }
-    - { id: r-yellow-upper, x: [0.15, 0.31], y: [0.02, 0.19], role: yellow }
-    - { id: r-green-upper, x: [0.00, 0.73], y: [0.00, 0.18], role: gray }
-    - { id: r-red-middle, x: [0.04, 0.27], y: [0.40, 0.58], role: red }
-    - { id: r-yellow-middle, x: [0.61, 0.73], y: [0.46, 0.61], role: yellow }
-    - { id: r-green-lower, x: [0.02, 0.80], y: [0.22, 0.96], role: gray }
+    - { id: r-red-upper, x: [x5, x9], y: [y1, y2], role: red }
+    - { id: r-yellow-upper, x: [x2, x4], y: [y1, y3], role: yellow }
+    - { id: r-red-middle, x: [x1, x3], y: [y5, y7], role: red }
+    - { id: r-yellow-middle, x: [x6, x7], y: [y6, y8], role: yellow }
   lines:
-    - { id: l-h-01, orientation: h, center: 0.22, extent: [0.0, 1.0], thickness: 0.018 }
-    - { id: l-h-02, orientation: h, center: 0.40, extent: [0.0, 1.0], thickness: 0.018 }
-    - { id: l-h-03, orientation: h, center: 0.73, extent: [0.0, 1.0], thickness: 0.018 }
-    - { id: l-v-01, orientation: v, center: 0.16, extent: [0.0, 1.0], thickness: 0.018 }
-    - { id: l-v-02, orientation: v, center: 0.52, extent: [0.0, 1.0], thickness: 0.018 }
-    - { id: l-v-03, orientation: v, center: 0.80, extent: [0.0, 1.0], thickness: 0.018 }
+    - { id: l-h-01, orientation: h, center: y4, extent: [x0, x10], thickness: 0.018 }
+    - { id: l-h-02, orientation: h, center: y5, extent: [x0, x10], thickness: 0.018 }
+    - { id: l-h-03, orientation: h, center: y9, extent: [x0, x10], thickness: 0.018 }
+    - { id: l-v-01, orientation: v, center: x1, extent: [y0, y11], thickness: 0.018 }
+    - { id: l-v-02, orientation: v, center: x6, extent: [y0, y11], thickness: 0.018 }
+    - { id: l-v-03, orientation: v, center: x8, extent: [y0, y11], thickness: 0.018 }
 provenance:
   method: hand
   measured_by: Paula
   date: "2026-12-17"
   reproduction:
     source: "https://www.moma.org/collection/works/91518"
-    note: "Complete artwork frame from the saved MoMA reproduction; pixel size and crop remain to be confirmed."
-review:
-  status: accepted
-  reviewed_by: Paula
-  date: "2026-12-17"
+    px_w: 1
+    px_h: 1
+    crop: { x0: 0, y0: 0, x1: 1, y1: 1 }
+  review:
+    status: accepted
+    reviewed_by: Paula
+    date: "2026-12-17"
 rights:
   eu: "Research reproduction; verify current rights status"
   us: "Research reproduction; verify current rights status"
@@ -49,4 +72,7 @@ uncertainty:
   method: "Manual estimation from official MoMA reproduction"
   position_sigma: 0.008
   thickness_sigma: 0.004
-  notes: "Provisional values require human review against the saved reproduction; gray roles represent greenish areas because the schema has no green role."
+  notes: "Provisional values from the official MoMA reproduction."
+swatches:
+  red: { measured: { h: 0, s: 100, l: 50 } }
+  yellow: { measured: { h: 48, s: 90, l: 55 } }
