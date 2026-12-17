@@ -158,3 +158,129 @@ Medición de práctica, todavía no revisada ni incorporada al corpus.
 - Confirmar que la obra no está asignada.
 - Registrar el enlace exacto y revisar los bordes del recorte.
 - Consultar al profesor si acepta la obra para M8.
+
+- Reproducción del MoMA, coincidente en dimensiones y apariencia:
+  https://www.moma.org/media/W1siZiIsIjI5MjUwNiJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDIwMDB4MjAwMFx1MDAzZSJdXQ.jpg?sha=202393cbe411d77b
+- Tamaño comprobado en LibreSprite: 1607 × 2000 px.
+- La reproducción se comparó visualmente con la imagen medida;
+  no se ha comprobado si ambos archivos son idénticos.
+
+  ## Normalización provisional — línea horizontal superior
+
+- Imagen de referencia: 1607 × 2000 px.
+- Lectura usada: y = 571–642 px en x = 47 px.
+- Centro entre bordes exteriores: y = 607 px.
+- Centro normalizado: 607 / 2000 = 0,3035.
+- Grosor: 72 px; grosor normalizado: 72 / 2000 = 0,036.
+- Extensión aproximada: x = 0–1607 px, equivalente a 0–1.
+- Una segunda lectura sitúa el centro en 608 px. La línea y sus
+  bordes son irregulares; valores pendientes de revisión.
+
+  ## Normalización provisional — línea vertical
+
+- Imagen de referencia: 1607 × 2000 px.
+- Primera lectura: x = 1018–1067 px, en y = 527 px.
+- Centro entre bordes exteriores: x = 1043 px.
+- Centro normalizado: 1043 / 1607 ≈ 0,6490.
+- Grosor: 50 px; grosor normalizado: 50 / 1607 ≈ 0,0311.
+- Segunda lectura: x = 1020–1069 px, en y = 241 px;
+  centro entre bordes exteriores: x = 1045 px.
+- Extensión observada: desde y = 0 hasta aproximadamente y = 1996 px.
+- Incertidumbre: los centros de las dos lecturas difieren en 2 px;
+  el extremo inferior y el recorte siguen pendientes de revisión.
+
+  ## Normalización provisional — línea bajo el plano azul
+
+- Imagen de referencia: 1607 × 2000 px.
+- Lecturas en x = 1273 y x = 1451: y = 1173–1246 px.
+- Centro entre bordes exteriores: y = 1210 px.
+- Centro normalizado: 1210 / 2000 = 0,605.
+- Grosor: 74 px; grosor normalizado: 74 / 2000 = 0,037.
+- Extremo derecho: borde de la imagen, x = 1607 px;
+  posición normalizada = 1.
+- Inicio provisional del eje: centro estimado de la línea vertical,
+  x = 1045 px; 1045 / 1607 ≈ 0,6503.
+- Incertidumbre: las líneas se solapan en la unión, de modo que
+  el inicio de la línea horizontal no se distingue visualmente.
+
+  ## Normalización provisional — línea horizontal inferior
+
+- Imagen de referencia: 1607 × 2000 px.
+- Lectura usada: y = 1942–1996 px, en x = 947 px.
+- Centro entre bordes exteriores: y = 1969,5 px.
+- Centro normalizado: 1969,5 / 2000 = 0,98475.
+- Grosor: 55 px; grosor normalizado: 55 / 2000 = 0,0275.
+- Extremo izquierdo observado: x ≈ 3 px;
+  3 / 1607 ≈ 0,0019.
+- Punto de unión provisional con la línea vertical: x ≈ 1045 px;
+  1045 / 1607 ≈ 0,6503.
+- Incertidumbre: bordes difusos, franja clara bajo la línea
+  y solapamiento con la vertical.
+
+  ## Comprobación provisional del esquema
+
+- La línea horizontal inferior, con centro 0,98475 y grosor 0,0275,
+  tiene bordes normalizados en 0,971 y 0,9985: ambos dentro del lienzo.
+- Las uniones se pueden representar compartiendo el punto del eje
+  vertical como extremo de las líneas horizontales.
+- Pendiente elegir un valor representativo para ese eje: las lecturas
+  disponibles dan centros de 1043 y 1045 px.
+- La comprobación de la línea inferior no sustituye la validación
+  del work.yml completo.
+
+  ## Ejes representativos provisionales
+
+- Eje vertical común: x = 1044 px, punto medio entre las lecturas
+  de 1043 y 1045 px. Normalizado: 1044 / 1607 ≈ 0,649657.
+- Eje horizontal superior: y = 607,5 px, punto medio entre las
+  lecturas de 607 y 608 px. Normalizado: 607,5 / 2000 = 0,30375.
+- Son valores de trabajo para representar las uniones; no eliminan
+  la incertidumbre ni sustituyen las lecturas originales.
+
+  ## Borrador de geometría — pendiente de validación
+
+```yaml
+geometry:
+  coordinateSpace: normalized-0-1
+
+  points:
+    x:
+      - { id: x-izquierda, position: 0.0 }
+      - { id: x-inicio-inferior, position: 0.001867 }
+      - { id: x-vertical, position: 0.649657 }
+      - { id: x-derecha, position: 1.0 }
+    y:
+      - { id: y-arriba, position: 0.0 }
+      - { id: y-superior, position: 0.30375 }
+      - { id: y-bajo-azul, position: 0.605 }
+      - { id: y-inferior, position: 0.98475 }
+      - { id: y-fin-vertical, position: 0.9985 }
+      - { id: y-abajo, position: 1.0 }
+
+  rectangles:
+    - { id: rojo, x: [x-izquierda, x-vertical], y: [y-arriba, y-superior], role: red }
+    - { id: blanco-izquierdo, x: [x-izquierda, x-vertical], y: [y-superior, y-abajo], role: white }
+    - { id: blanco-superior, x: [x-vertical, x-derecha], y: [y-arriba, y-superior], role: white }
+    - { id: azul, x: [x-vertical, x-derecha], y: [y-superior, y-bajo-azul], role: blue }
+    - { id: blanco-inferior, x: [x-vertical, x-derecha], y: [y-bajo-azul, y-abajo], role: white }
+
+  lines:
+    - { id: vertical, orientation: v, center: x-vertical, extent: [y-arriba, y-fin-vertical], thickness: 0.0311 }
+    - { id: horizontal-superior, orientation: h, center: y-superior, extent: [x-izquierda, x-derecha], thickness: 0.036 }
+    - { id: horizontal-azul, orientation: h, center: y-bajo-azul, extent: [x-vertical, x-derecha], thickness: 0.037 }
+    - { id: horizontal-inferior, orientation: h, center: y-inferior, extent: [x-inicio-inferior, x-vertical], thickness: 0.0275 }
+```
+## Primera comprobación de geometría
+
+- El validador geométrico JavaScript del proyecto aceptó el borrador.
+- Se generó un SVG provisional para comparación visual.
+- La prueba no valida todavía un work.yml completo ni los derechos.
+- Colores aproximados, usados únicamente para distinguir planos.
+- Comparación visual y posibles ajustes: pendientes.
+
+- Comparación visual: la geometría provisional y la reproducción se
+  observaron a tamaños similares. La posición general de las líneas,
+  los cinco planos y sus proporciones parecen próximas.
+- No se hicieron ajustes a partir de esta comparación.
+- La revisión visual no determina la precisión exacta; se conservan
+  las mediciones y sus incertidumbres.
