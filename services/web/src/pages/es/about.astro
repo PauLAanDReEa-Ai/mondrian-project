@@ -1,0 +1,170 @@
+---
+import ShellLayout from "../../layouts/ShellLayout.astro";
+---
+<ShellLayout title="Sobre el estudio — Neoplastix" current="about" lang="es">
+  <article class="prose about-story">
+    <header data-scene class="about-scene">
+      <p class="about-epigraph" data-speed="0.55">
+        <q>
+          La Plastique nouvelle met ses rapports en équilibre esthétique et
+          exprime par là l'harmonie nouvelle.
+        </q>
+      </p>
+      <p class="about-cite" data-speed="0.7">
+        <cite>
+          <i>Le Néoplasticisme</i>. Paris: Éditions de l'Effort Moderne (Léonce
+          Rosenberg), 1920.
+        </cite>
+      </p>
+      <h1 data-speed="1">Sobre el estudio</h1>
+      <p class="lede" data-speed="1">
+        Siete escenas breves: de las proporciones de una pintura a una
+        impresión que puedes tener en tus manos.
+      </p>
+    </header>
+
+    <section data-scene class="about-scene" id="scene-measure">
+      <div class="about-layer about-layer--bg" data-speed="0.4" aria-hidden="true"></div>
+      <h2 data-speed="1">1. Se mide una pintura</h2>
+      <p data-speed="0.95">
+        Una persona docente registra el tamaño del lienzo original y sitúa
+        puntos de cuadrícula, rectángulos de color y líneas negras explícitas
+        sobre una reproducción identificada. Esos datos se guardan en
+        <code>work.yml</code> como registro inmutable: las proporciones no se inventan.
+      </p>
+    </section>
+
+    <section data-scene class="about-scene" id="scene-ratios">
+      <div class="about-layer about-layer--bg" data-speed="0.35" aria-hidden="true"></div>
+      <h2 data-speed="1">2. La geometría se convierte en proporciones</h2>
+      <p data-speed="0.95">
+        Las posiciones de los puntos y los grosores de las líneas se normalizan.
+        Las diferencias entre límites adyacentes determinan las proporciones de
+        las filas y columnas. El mismo cálculo alimenta un plan SVG para la
+        galería, About, el editor y la exportación (D-38). Un antecedente de esta
+        representación es el estudio de la estructura neoplástica de Andrzejewski
+        y colaboradores (2010), utilizado aquí solo para la geometría, no para
+        puntuar la autenticidad.
+</p>
+    </section>
+
+    <section data-scene class="about-scene" id="scene-render">
+      <div class="about-layer about-layer--bg" data-speed="0.45" aria-hidden="true"></div>
+      <h2 data-speed="1">3. Las proporciones se convierten en SVG</h2>
+      <p data-speed="0.95">
+        Un único plan de renderizado derivado coloca los planos bajo las líneas.
+        Tanto la galería como el editor dibujan ese plan como SVG integrado
+        (D-38). Los recortes opcionales de planos —círculo o triángulo— forman
+        parte de un laboratorio de siluetas; no son un segundo esquema del corpus.
+      </p>
+    </section>
+
+    <section data-scene class="about-scene" id="scene-frame">
+      <div class="about-layer about-layer--bg" data-speed="0.3" aria-hidden="true"></div>
+       <h2 data-speed="1">4. Cambia el marco</h2>
+       <p data-speed="0.95">
+        El tamaño se ajusta desde las esquinas con una proporción libre. El patrón
+        <strong>se adapta de forma líquida</strong> al nuevo rectángulo:
+        conserva las proporciones relativas y adapta el tamaño de las celdas.
+        La propuesta consiste en transformar la composición cambiando el marco;
+        arrastrar nodos internos queda fuera del MVP.
+      </p>
+    </section>
+
+    <section data-scene class="about-scene" id="scene-colour">
+      <div class="about-layer about-layer--bg" data-speed="0.5" aria-hidden="true"></div>
+      <h2 data-speed="1">5. El color se convierte en un ángulo</h2>
+      <p data-speed="0.95">
+        Los medios plásticos de Mondrian sitúan los planos rectangulares de
+        colores primarios frente a los no colores (Mondrian 1986, 143). Este
+        estudio se aparta de esa paleta de forma intencionada. Los colores
+        cromáticos giran mediante θ en HSL; el negro, el blanco y el gris
+        permanecen iguales. La diferencia dirigida Δ entre dos tonos medidos
+        se conserva bajo esa rotación, con una limitación: la luminosidad HSL
+        no equivale a la luminosidad percibida.
+      </p>
+    </section>
+
+    <section data-scene class="about-scene" id="scene-yours">
+      <div class="about-layer about-layer--bg" data-speed="0.4" aria-hidden="true"></div>
+      <h2 data-speed="1">6. Un patrón se convierte en tuyo</h2>
+      <p data-speed="0.95">
+        Las variaciones del catálogo, el tono y el grosor de línea se combinan
+        sobre la composición actual. Los botones de opciones predefinidas cargan
+        archivos generados durante la construcción; no llaman a un servidor.
+      </p>
+    </section>
+
+    <section data-scene class="about-scene" id="scene-print">
+      <div class="about-layer about-layer--bg" data-speed="0.35" aria-hidden="true"></div>
+      <h2 data-speed="1">7. La pantalla vuelve al papel</h2>
+      <p data-speed="0.95">
+        Guarda el resultado como una URL corta de receta, SVG, HTML, CSV o PNG.
+        La impresión utiliza formatos físicos predefinidos, empezando por
+        pegatinas. Las medidas en milímetros quedan pendientes de calibración.
+</p>
+    </section>
+
+    <section class="about-references" aria-labelledby="about-references-title">
+      <h2 id="about-references-title">Referencias</h2>
+      <p>
+        Andrzejewski, David, David G. Stork, Xiaojin Zhu, and Ron Spronk. 2010.
+        “Inferring Compositional Style in the Neo-Plastic Paintings of Piet
+        Mondrian by Machine Learning.” In <i>Computer Vision and Image Analysis
+        of Art</i>, edited by David G. Stork, Jim Coddington, and Anna
+        Bentkowska-Kafel. Proceedings of SPIE 7531, 75310G.
+        <a href="https://doi.org/10.1117/12.840558">https://doi.org/10.1117/12.840558</a>.
+      </p>
+      <p>
+        Mondrian, Piet. 1986. <i>The New Art—The New Life: The Collected
+        Writings of Piet Mondrian</i>. Edited and translated by Harry Holtzman
+        and Martin S. James. Boston: G. K. Hall.
+      </p>
+    </section>
+  </article>
+  <script>
+   import "../../scripts/about-parallax.js";
+  </script>
+</ShellLayout>
+
+<style>
+  .about-story {
+    max-width: 40rem;
+  }
+  .about-epigraph q {
+    quotes: "«" "»";
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+  .about-cite {
+    color: var(--mp-color-muted);
+    font-size: 0.9rem;
+  }
+  .about-references {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+  .about-scene {
+    position: relative;
+    padding: 2.5rem 0 1rem;
+    isolation: isolate;
+  }
+  .about-layer--bg {
+    position: absolute;
+    inset: 10% -8% auto auto;
+    width: 7rem;
+    height: 7rem;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--mp-role-red) 35%, transparent),
+      color-mix(in srgb, var(--mp-role-blue) 25%, transparent)
+    );
+    z-index: -1;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-layer--bg {
+      opacity: 0.35;
+    }
+  }
+</style>
