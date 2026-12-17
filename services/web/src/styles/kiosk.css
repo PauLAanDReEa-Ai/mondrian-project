@@ -1,0 +1,14 @@
+@property --theta { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+:root[data-kiosk="true"] { background: var(--nx-color-ink); color: var(--nx-color-canvas); }
+:root[data-kiosk="true"] body { min-height: 100dvh; }
+:root[data-kiosk="true"] .shell-header,
+:root[data-kiosk="true"] .shell-footer { display: none; }
+:root[data-kiosk="true"] .kiosk { min-height: 100dvh; display: grid; place-items: center; padding: 2rem; box-sizing: border-box; }
+.kiosk-stage { width: min(90vw, 70rem); min-height: 60vh; display: grid; place-items: center; border: 2px solid currentColor; }
+.kiosk-start { min-width: 12rem; min-height: 4rem; font-size: 1.5rem; }
+.kiosk-art { --theta: 0deg; transform: rotate(var(--theta)); }
+.kiosk-attract .kiosk-art { animation: kiosk-theta 12s linear infinite; }
+@keyframes kiosk-theta { from { --theta: 0deg; } to { --theta: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .kiosk-attract .kiosk-art { animation: none; } }
+@media (pointer: coarse), (hover: none) { .kiosk-start, .kiosk a { min-height: 44px; min-width: 44px; } }
