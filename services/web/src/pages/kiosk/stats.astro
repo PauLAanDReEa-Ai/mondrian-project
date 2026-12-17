@@ -1,0 +1,23 @@
+---
+import ShellLayout from "../../layouts/ShellLayout.astro";
+---
+<ShellLayout title="Kiosk stats — Neoplastix" current="kiosk" noindex>
+  <main class="prose" data-kiosk-stats>
+    <h1>Kiosk session stats</h1>
+    <p>Counts only; no visitor identifiers are stored.</p>
+    <dl>
+      <div><dt>Starts</dt><dd data-stat="starts">0</dd></div>
+      <div><dt>Interactions</dt><dd data-stat="interactions">0</dd></div>
+    </dl>
+  </main>
+</ShellLayout>
+<script>
+  const data = (() => {
+    try { return JSON.parse(sessionStorage.getItem("neoplastix-kiosk-session") || "{}"); }
+    catch { return {}; }
+  })();
+  document.querySelectorAll("[data-stat]").forEach((node) => {
+    const key = node.getAttribute("data-stat") || "";
+    node.textContent = String(data[key] || 0);
+  });
+</script>

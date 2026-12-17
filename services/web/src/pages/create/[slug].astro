@@ -63,3 +63,11 @@ const galleryHref = `${withBase(`/gallery/${work.id}/`, base)}${q}`;
     .editor-page > astro-island { display: block; height: 100%; min-height: 0; }
   }
 </style>
+
+<script define:vars={{ base }}>
+  document.documentElement.dataset.base = base;
+  if (new URLSearchParams(location.search).get("profile") === "kiosk") document.documentElement.dataset.kiosk = "true";
+</script>
+<script>
+  import "../../scripts/kiosk.js";
+</script>
