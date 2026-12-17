@@ -1,5 +1,5 @@
 /**
- * Assert the works collection source has exactly one measured work (M2).
+ * Assert the works collection contains the measured corpus entries.
  * Astro getCollection is exercised at build via content.config; this guards the glob.
  */
 import { readdirSync, existsSync } from "node:fs";
@@ -11,14 +11,16 @@ const worksDir = join(root, "packages/works/works");
 const entries = readdirSync(worksDir, { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
-  .filter((name) => existsSync(join(worksDir, name, "work.yml")));
+  .filter((name) => existsSync(join(worksDir, name, "work.yml")))
+  .sort();
 
-if (entries.length !== 1) {
-  console.error(`assert-works-collection: expected 1 work.yml, found ${entries.length}:`, entries);
+const expected = ["kunsthaus-1930-rbby", "torres-garcia-color-structure-1930"];
+const missing = expected.filter((name) => !entries.includes(name));
+if (entries.length !== expected.length || missing.length > 0) {
+  console.error(
+    "assert-works-collection: expected " + expected.length + " work.yml files, found " + entries.length + ":",
+    entries,
+  );
   process.exit(1);
 }
-if (entries[0] !== "kunsthaus-1930-rbby") {
-  console.error("assert-works-collection: unexpected slug", entries[0]);
-  process.exit(1);
-}
-console.log("assert-works-collection: ok 1:kunsthaus-1930-rbby");
+console.log("assert-works-collection: ok " + entries.length + ":" + entries.join(","));
