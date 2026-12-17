@@ -1,0 +1,86 @@
+---
+import ShellLayout from "../../layouts/ShellLayout.astro";
+import ScaffoldBanner from "../../components/ScaffoldBanner.astro";
+import NeoplasticField from "../../components/neoplastic/NeoplasticField.astro";
+import { seats } from "../../data/seats";
+import { withBase } from "../../lib/url";
+import "../../styles/about-us.css";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<ShellLayout title="Sobre nosotros — Neoplastix" current="about-us" lang="es">
+  <ScaffoldBanner seat={5} handle="itzy-4Qunn7" title="Wave A scaffold" />
+
+  <article class="prose about-layout">
+    <div class="about-part1">
+      <div class="about-art">
+        <NeoplasticField mode="static" />
+        <a class="about-team-link" href="#equipo">Ver equipo</a>
+      </div>
+
+      <section class="about-project">
+        <h1>Sobre nosotros</h1>
+        <p class="lede">
+          Neoplastix es el proyecto integrador de Front-End I 2026–27
+          en UDIT / ECSIT: un producto de la clase.
+        </p>
+      </section>
+
+      <section class="about-proposition">
+        <h2>Propuesta</h2>
+        <p>
+          Una composición neoplástica es un conjunto de proporciones.
+          El alumnado mide esas proporciones y las convierte en datos;
+          los visitantes adaptan la composición a un marco, aplican
+          variaciones y se llevan una versión personal como URL, impresión
+          o archivo. El profesor propone la estructura principal y la clase
+          se reparte las áreas de trabajo del repositorio compartido.
+        </p>
+      </section>
+
+      <section class="about-team" id="equipo">
+        <h2>El equipo</h2>
+        <ol class="rule-list about-team-grid">
+          {
+            seats.map((s) => (
+              <li>
+                <strong>Seat {s.id}</strong> — <span lang="en">{s.title}</span> (
+                <a href={`https://github.com/${s.handle}`}>{s.handle}</a>) ·
+                <a href={withBase(`/assignments/seat-${s.id}/`, base)}>
+                  ficha del seat
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p>
+          Responsables y tareas:
+          <a href={withBase("/assignments/", base)}>Asignaciones</a> ·
+          <a href={withBase("/contribute/", base)}>Cómo contribuir</a>.
+        </p>
+      </section>
+    </div>
+
+    <section class="about-research">
+      <h2>Marco de investigación</h2>
+      <p>
+        La docencia continúa bajo las mismas condiciones éticas de Strand B
+        utilizadas en Tao of Development: declaración de la asistencia,
+        defensa del proceso y análisis que, para el alcance indicado, no
+        espera un nuevo dictamen. El uso de las trazas para investigación
+        es independiente de la evaluación.
+      </p>
+    </section>
+
+    <section class="about-ai">
+      <h2>Declaración sobre el uso de IA</h2>
+      <p>
+        Las pull requests realizadas con asistencia incluyen un registro
+        de revisión de IA. Los modelos locales pueden comentar, pero no
+        aprueban ni integran cambios. La rúbrica compartida de defensa
+        oral sigue siendo el único instrumento de evaluación sumativa.
+      </p>
+    </section>
+  </article>
+</ShellLayout>

@@ -1,0 +1,122 @@
+---
+import ShellLayout from "../../layouts/ShellLayout.astro";
+---
+
+<ShellLayout title="Método — Neoplastix" current="method" lang="es">
+  <article class="prose method-page">
+    <h1>Método</h1>
+
+    <p class="lede">
+      Desde una reproducción de referencia hasta un estudio geométrico
+      revisado y con los derechos comprobados: cinco etapas mantienen
+      diferenciadas la automatización, la medición y la publicación.
+    </p>
+
+    <section aria-labelledby="method-analyzer">
+      <h2 id="method-analyzer">1. Analizador</h2>
+
+      <p>
+        El proceso del analizador previsto en M4 rectifica una reproducción,
+        identifica posibles líneas horizontales y verticales, encuentra
+        planos rectangulares de color, toma muestras de color y genera un
+        borrador de <code>work.yml</code>. Es una herramienta de ayuda a la
+        medición, no un detector de autenticidad: el resultado sigue siendo
+        una propuesta hasta que una estudiante o un estudiante compruebe
+        sus elementos frente a la reproducción identificada.
+      </p>
+
+      <p>
+        <strong>Estado actual de la implementación:</strong> la herramienta
+        de línea de comandos del analizador en <code>main</code> sigue siendo
+        una estructura inicial de M4. Sus comandos <code>analyze</code> y
+        <code>evaluate</code> indican <code>status: scaffold</code> y terminan
+        con el código 2; todavía no extraen geometría de una imagen.
+      </p>
+    </section>
+
+    <section aria-labelledby="method-schema">
+      <h2 id="method-schema">2. Esquema</h2>
+
+      <p>
+        <code>packages/works/schema/work.schema.json</code> es el contrato
+        principal para una obra medida. Los modelos Zod y Pydantic son
+        versiones equivalentes mantenidas a mano, no interfaces de TypeScript
+        generadas automáticamente. Las comprobaciones de conformidad
+        comparan los validadores y exigen que JavaScript y Python produzcan
+        el mismo plan de renderizado en JSON.
+      </p>
+
+      <p>
+        El registro de origen almacena puntos normalizados, planos
+        rectangulares, líneas horizontales o verticales explícitas, muestras
+        de color, procedencia y derechos. El plan de renderizado deriva
+        columnas, filas y elementos SVG a partir de ese registro; la
+        geometría derivada nunca se escribe de nuevo en <code>work.yml</code>.
+      </p>
+    </section>
+
+    <section aria-labelledby="method-catalog">
+      <h2 id="method-catalog">3. Generación del catálogo</h2>
+
+      <p>
+        <code>pnpm catalog</code> ejecuta <code>scripts/emit_catalog.py</code>.
+        El script lee cada archivo
+        <code>packages/works/works/*/work.yml</code> y genera archivos JSON y
+        SVG durante la construcción en
+        <code>services/web/public/patterns/</code>. El catálogo actual del
+        MVP incluye el original medido, reflejos horizontal y vertical,
+        una rotación de 180 grados y una inversión de contraste.
+      </p>
+
+      <p>
+        En la galería pública, el componente <code>Frame</code> deriva el
+        plan de renderizado compartido y llama a <code>renderSvg(plan)</code>.
+        De este modo, el producto dibuja el estudio como SVG integrado;
+        CSS Grid solo organiza las tarjetas de la galería. Las páginas
+        públicas no llaman a la API de la red local.
+      </p>
+    </section>
+
+    <section aria-labelledby="method-uncertainty">
+      <h2 id="method-uncertainty">4. Incertidumbre y revisión</h2>
+
+      <p>
+        Una medición registra la procedencia de la reproducción, sus
+        dimensiones en píxeles y su recorte, además del método utilizado.
+        Una medición manual identifica a la persona que la realizó y la
+        fecha; una medición con analizador identifica su versión y el
+        momento de ejecución. El estado de revisión de la procedencia es
+        <code>proposal</code> o <code>accepted</code>; para aceptarla se
+        requieren la persona revisora y la fecha.
+      </p>
+
+      <p>
+        El registro opcional <code>uncertainty</code> mantiene visibles las
+        limitaciones. Las mediciones no se describen con más precisión de
+        la que permite su fuente. Cuando se usa el analizador, el alumnado
+        debe comprobar manualmente al menos un punto, un borde de rectángulo
+        y el grosor o la extensión de una línea antes de aceptar la propuesta.
+      </p>
+    </section>
+
+    <section aria-labelledby="method-rights">
+      <h2 id="method-rights">5. Derechos y publicación</h2>
+
+      <p>
+        Cada obra registra el estado de sus derechos en la UE y en EE. UU.,
+        quién los comprobó, la fecha y una línea de crédito. Que una obra
+        esté en dominio público en la UE no resuelve automáticamente su
+        situación en EE. UU.; los derechos de una fotografía de museo son
+        una cuestión distinta de los de la composición medida.
+      </p>
+
+      <p>
+        El repositorio publica un estudio geométrico acreditado como estudio
+        a partir de la obra identificada, no una fotografía del museo. Las
+        imágenes de referencia se mantienen fuera de Git y la página pública
+        no las enlaza directamente. Una obra con derechos sin resolver queda
+        fuera del catálogo público hasta que se aclare su situación.
+      </p>
+    </section>
+  </article>
+</ShellLayout>
