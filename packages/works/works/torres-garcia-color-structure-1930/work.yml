@@ -61,8 +61,8 @@ provenance:
     crop: { x0: 0, y0: 0, x1: 1, y1: 1 }
   review:
     status: accepted
-    reviewed_by: Paula
-    date: "2026-12-17"
+    reviewed_by: diegomartinezh
+    date: "2026-12-24"
 rights:
   eu: "Research reproduction; verify current rights status"
   us: "Research reproduction; verify current rights status"
