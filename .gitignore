@@ -38,3 +38,6 @@ _private/
 *.private.json
 services/web/test-results/
 services/web/playwright-report/
+
+# Instructor student packs (local copy; do not track)
+private/student-feedback/
