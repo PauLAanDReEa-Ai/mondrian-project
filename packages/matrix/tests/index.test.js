@@ -248,6 +248,29 @@ describe("U7-T3 QR recipe", () => {
     expect(query).not.toContain("%7B");
   });
 
+  it("omits SVG and full work JSON from the QR recipe", () => {
+    const surface = withOrientation(surfaceFromPreset("sticker-50"), "square");
+    const state = defaultState(valid, surface);
+
+    const query = serializeRecipe({
+      surface,
+      compositionState: {
+        ...state,
+        svg: "<svg>graphic payload</svg>",
+        workJson: JSON.stringify(valid),
+        geometry: valid.geometry,
+      },
+      svg: "<svg>graphic payload</svg>",
+      workJson: JSON.stringify(valid),
+    });
+
+    expect(query).not.toContain("<svg");
+    expect(query).not.toContain("%3Csvg");
+    expect(query).not.toContain("workJson");
+    expect(query).not.toContain("geometry");
+    expect(query).not.toContain("%7B");
+  });
+
   it("round-trips the recipe selectors and transforms", () => {
     const surface = withOrientation(surfaceFromPreset("sticker-50"), "square");
     const state = defaultState(valid, surface);
